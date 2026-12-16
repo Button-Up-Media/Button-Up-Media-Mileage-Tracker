@@ -24,21 +24,9 @@ Built like Back of House (Next.js App Router, Auth.js, Postgres on Neon, Vercel)
 ## Setup
 
 ### 1. Database (Neon)
-In Vercel: Storage → Create → Neon Postgres, connected to this project. That sets `DATABASE_URL`. Then create the tables once, from a computer with the repo:
+In Vercel: Storage → Create → Neon Postgres, connected to this project. That sets `DATABASE_URL`. Then redeploy.
 
-```bash
-npm install
-```
-
-```bash
-vercel env pull .env.local
-```
-
-```bash
-npm run db:migrate
-```
-
-`db:migrate` is safe to run again after updates (everything is `create ... if not exists`).
+You don't have to run anything by hand: every Vercel build runs the migration first (the `vercel-build` script), so connecting the database and redeploying creates the tables. `npm run db:migrate` does the same from your own computer. It's safe to run again (everything is `create ... if not exists`).
 
 ### 2. Environment variables
 In Vercel → Settings → Environment Variables. Never put them in the repo. `.env.example` lists every one with notes.
