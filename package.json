@@ -1,0 +1,35 @@
+{
+  "name": "mileage",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mileage: Button Up Media's mileage tracker. Employees log business trips, admins review miles and pay them out every other Thursday.",
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "db:migrate": "node --env-file=.env.local scripts/migrate.mjs",
+    "icons": "node scripts/make-icons.mjs"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "bcryptjs": "^3.0.3",
+    "next": "^15.5.31",
+    "next-auth": "5.0.0-beta.32",
+    "nodemailer": "^10.6.7",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "web-push": "^3.6.7"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
+  },
+  "overrides": {
+    "nodemailer": "$nodemailer",
+    "postcss": "^8.5.35"
+  }
+}
