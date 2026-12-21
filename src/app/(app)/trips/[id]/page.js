@@ -17,8 +17,9 @@ export default async function Trip({ params }) {
   return (
     <div className="page">
       <div className="head"><h1 className="md">{routeTitle(t.stops)}</h1></div>
-      <TripView t={t} colors={colors} />
-      {t.user_id === u.id && <TripActions id={t.id} canDelete={t.status !== "paid"} />}
+      <TripView t={t} colors={colors}>
+        {t.user_id === u.id && <TripActions id={t.id} canDelete={t.status !== "paid"} />}
+      </TripView>
     </div>
   );
 }

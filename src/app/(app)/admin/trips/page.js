@@ -54,7 +54,7 @@ export default async function AdminTrips({ searchParams }) {
       {groups.map((g) => (
         <section key={g.m}>
           <p className="group" style={{ display: "flex", justifyContent: "space-between" }}><span>{g.m}</span><span>{miles(g.miles)} · {money(g.amount)}</span></p>
-          <ul className="list">
+          <ul className="list wide">
             {g.list.map((t) => <TripRow key={t.id} t={t} i={i++} who colors={colors} today={today} href={`/admin/trips/${t.id}`} />)}
           </ul>
         </section>

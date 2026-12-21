@@ -16,7 +16,7 @@ export default async function AppLayout({ children }) {
         <Brand admin={u.role === "admin"} />
         {children}
       </div>
-      <TabBar />
+      <TabBar admin={u.role === "admin"} />
       <RefreshOnFocus />
     </>
   );

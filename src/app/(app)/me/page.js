@@ -32,28 +32,42 @@ export default async function Me() {
         </Link>
       )}
 
-      <h2>Your name</h2>
-      <NameForm name={u.name} />
+      <div className="panels">
+        <section>
+          <h2>Your name</h2>
+          <NameForm name={u.name} />
+        </section>
 
-      <h2 id="home">Home base</h2>
-      <p className="small mute" style={{ marginTop: -6 }}>Trips start here unless you pick somewhere else.</p>
-      <HomeEditor home={{ label: u.home_label, address: u.home_address }} />
+        <section>
+          <h2 id="home">Home base</h2>
+          <p className="small mute" style={{ marginTop: -6 }}>Trips start here unless you pick somewhere else.</p>
+          <HomeEditor home={{ label: u.home_label, address: u.home_address }} />
+        </section>
 
-      <h2 id="calendar">Google Calendar</h2>
-      <CalendarCard conn={cal ? { ...cal, connected_at: iso(cal.connected_at), last_sync_at: iso(cal.last_sync_at) } : null} ready={calendarReady()} />
+        <section>
+          <h2 id="calendar">Google Calendar</h2>
+          <CalendarCard conn={cal ? { ...cal, connected_at: iso(cal.connected_at), last_sync_at: iso(cal.last_sync_at) } : null} ready={calendarReady()} />
+        </section>
 
-      <h2 id="notifications">Notifications</h2>
-      <PushToggle />
+        <section>
+          <h2 id="notifications">Notifications</h2>
+          <PushToggle />
+        </section>
 
-      <h2 id="install">Home Screen</h2>
-      <InstallSteps />
+        <section>
+          <h2 id="install">Home Screen</h2>
+          <InstallSteps />
+        </section>
 
-      <h2>Account</h2>
-      <div className="btns" style={{ marginTop: 0 }}>
-        <RestartSetup />
-        <form action={signOutAction}>
-          <button className="btn ghost" type="submit"><Icon name="out" /> Sign out</button>
-        </form>
+        <section>
+          <h2>Account</h2>
+          <div className="btns" style={{ marginTop: 0 }}>
+            <RestartSetup />
+            <form action={signOutAction}>
+              <button className="btn ghost" type="submit"><Icon name="out" /> Sign out</button>
+            </form>
+          </div>
+        </section>
       </div>
     </div>
   );

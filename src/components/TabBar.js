@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Icon from "./Icon";
+import Mark from "./Mark";
 
 const ME = [
   { href: "/", label: "Home", icon: "home", match: (p) => p === "/" },
@@ -17,14 +18,29 @@ const ADMIN = [
   { href: "/admin/settings", label: "Settings", icon: "gear", match: (p) => p.startsWith("/admin/settings") },
 ];
 
-// Bottom tabs. One yellow pill slides under the current tab.
-export default function TabBar() {
+// Phones: tabs along the bottom, one yellow pill sliding under the current tab.
+// Wide screens: the same links become a sidebar, with the logo and the Admin / My trips switch on top.
+export default function TabBar({ admin = false }) {
   const path = usePathname() || "/";
-  if (path.startsWith("/log")) return null; // the trip form has its own bottom bar
-  const tabs = path.startsWith("/admin") ? ADMIN : ME;
+  const side = path.startsWith("/admin") ? "admin" : "me";
+  const tabs = side === "admin" ? ADMIN : ME;
   const at = tabs.findIndex((t) => t.match(path));
+  // The trip form has its own bottom bar on phones, so the tabs step aside there (the sidebar stays on wide screens).
+  const onLog = path.startsWith("/log");
   return (
-    <nav className="tabs" aria-label="Sections">
+    <nav className={"tabs" + (onLog ? " onlog" : "")} aria-label="Sections">
+      <div className="side-top">
+        <Link className="side-brand" href={side === "admin" ? "/admin" : "/"} aria-label="Mileage home">
+          <Mark />
+          <span><b>Mileage</b><small>Button Up Media</small></span>
+        </Link>
+        {admin && (
+          <div className="mode">
+            <Link href="/admin" aria-current={side === "admin" ? "page" : undefined}>Admin</Link>
+            <Link href="/" aria-current={side === "me" ? "page" : undefined}>My trips</Link>
+          </div>
+        )}
+      </div>
       <div className="in" style={{ "--n": tabs.length, "--at": Math.max(at, 0) }}>
         <span className={"ind" + (at < 0 ? " off" : "")} aria-hidden="true" />
         {tabs.map((t, i) => (
@@ -34,6 +50,9 @@ export default function TabBar() {
           </Link>
         ))}
       </div>
+      {side === "admin" && (
+        <Link className="btn side-log" href="/log"><Icon name="plus" stroke={2.6} /> Log a trip</Link>
+      )}
     </nav>
   );
 }

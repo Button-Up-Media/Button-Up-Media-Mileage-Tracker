@@ -34,6 +34,8 @@ export default async function Settings() {
     <div className="page">
       <div className="head"><h1>Settings</h1></div>
 
+      <div className="panels">
+      <section>
       <h2 style={{ marginTop: 8 }}>Rate per mile</h2>
       <RateEditor rate={s.rate.rate} owed={owed[0].n} />
       {history.length > 0 && (
@@ -42,6 +44,9 @@ export default async function Settings() {
         </p>
       )}
 
+      </section>
+
+      <section>
       <h2>Payroll reminders</h2>
       <p className="small mute" style={{ marginTop: -6 }}>Admins get an email and a push on payday morning with what's owed, so the miles go on that round of paychecks.</p>
       <div className="dates" style={{ margin: "0 0 14px" }}>
@@ -49,20 +54,31 @@ export default async function Settings() {
       </div>
       <PayrollEditor cfg={s.payroll} />
 
+      </section>
+
+      <section>
       <h2>Your notifications</h2>
       <AdminPrefs prefs={u.prefs || {}} />
       <p className="small mute">Push needs notifications turned on for this device in <Link href="/me#notifications">Me</Link>.</p>
 
+      </section>
+
+      <section>
       <h2>Sign-ups</h2>
       <SignupEditor approval={s.signup.approval} />
       <p className="small mute" style={{ marginTop: -6 }}>Always admins: {adminEmails().join(", ")} (ADMIN_EMAILS in Vercel). Make more admins on the Team tab.</p>
 
+      </section>
+
+      <section>
       <h2>Connections</h2>
       <Check ok={mailReady()} title="Email" text={mailReady() ? "Trip and payroll emails are on." : "Not set up. Add RESEND_API_KEY, or SMTP_HOST/SMTP_USER/SMTP_PASS, in Vercel."} />
       <Check ok={mapsProvider() === "google"} title="Google Maps" text={mapsProvider() === "google" ? "Address search and road miles come from Google." : "Using OpenStreetMap (free). Add GOOGLE_MAPS_API_KEY for Google's addresses and miles."} />
       <Check ok={calendarReady()} title="Google Calendar" text={calendarReady() ? "People can connect their calendars." : "Not set up. Needs the Google OAuth client id and secret."} />
       <Check ok={Boolean(process.env.CRON_SECRET)} title="Scheduled jobs" text={process.env.CRON_SECRET ? "Shoot reminders every 15 minutes, payroll on Thursdays." : "Add CRON_SECRET in Vercel so only Vercel can run the reminders."} />
       <div className="btns"><TestEmail /></div>
+      </section>
+      </div>
     </div>
   );
 }

@@ -33,7 +33,7 @@ export default async function Trips({ searchParams }) {
       {groups.map((g) => (
         <section key={g.m}>
           <p className="group">{g.m}</p>
-          <ul className="list">
+          <ul className="list wide">
             {g.list.map((t) => <TripRow key={t.id} t={t} i={i++} colors={colors} today={today} href={`/trips/${t.id}`} />)}
           </ul>
         </section>

@@ -18,8 +18,9 @@ export default async function AdminTrip({ params }) {
   return (
     <div className="page">
       <div className="head"><h1 className="md">{routeTitle(t.stops)}</h1></div>
-      <TripView t={t} colors={colors} who />
-      <TripEditor t={plain} />
+      <TripView t={t} colors={colors} who>
+        <TripEditor t={plain} />
+      </TripView>
     </div>
   );
 }

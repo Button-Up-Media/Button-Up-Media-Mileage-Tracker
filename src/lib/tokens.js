@@ -2,7 +2,7 @@
 // Only a hash of each token is stored, so a database leak can't be turned into working links.
 import { sql } from "./db.js";
 import { newToken, sha256 } from "./secure.js";
-import { sendMail, mailReady } from "./mail.js";
+import { sendMail } from "./mail.js";
 import { resetEmail, signupEmail, verifyEmail } from "./emails.js";
 import { firstName } from "./format.js";
 import { notify } from "./push.js";
@@ -30,15 +30,18 @@ export async function useToken(token, purpose) {
 export async function sendVerification(user, base) {
   const t = await issueToken(user.id, "verify", 48 * 60);
   const url = `${base}/verify?token=${encodeURIComponent(t)}`;
-  if (!mailReady()) console.log("[verify link]", user.email, url);
-  return sendMail({ to: user.email, ...verifyEmail({ name: firstName(user.name), url }) });
+  const r = await sendMail({ to: user.email, ...verifyEmail({ name: firstName(user.name), url }) });
+  // No email went out (not set up yet, or the service said no): the link goes to the logs so an admin can pass it on.
+  if (!r.sent) console.log("[verify link]", user.email, url);
+  return r;
 }
 
 export async function sendReset(user, base) {
   const t = await issueToken(user.id, "reset", 60);
   const url = `${base}/reset?token=${encodeURIComponent(t)}`;
-  if (!mailReady()) console.log("[reset link]", user.email, url);
-  return sendMail({ to: user.email, ...resetEmail({ url }) });
+  const r = await sendMail({ to: user.email, ...resetEmail({ url }) });
+  if (!r.sent) console.log("[reset link]", user.email, url);
+  return r;
 }
 
 // Someone new is waiting for approval: tell the admins (email and push).

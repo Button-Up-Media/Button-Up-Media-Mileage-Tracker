@@ -28,6 +28,8 @@ export default async function Home() {
         <h1>{greeting(etHour())}, {firstName(u.name)}.</h1>
       </div>
 
+      <div className="split">
+      <div className="split-a">
       <Link className="cta rise" href="/log" style={{ "--i": 0 }}>
         <span className="plus"><Icon name="plus" stroke={3} /></span>
         <div><b>Log a trip</b><span>Where did you drive for work?</span></div>
@@ -65,6 +67,9 @@ export default async function Home() {
         <div className="stat"><b>{miles(totals.year_miles, false)}</b><span>Miles this year</span></div>
         <div className="stat"><b>{money(totals.year_amount)}</b><span>Earned for driving this year</span></div>
       </div>
+      </div>
+
+      <div className="split-b">
 
       <h2>Recent trips {recent.length > 0 && <Link href="/trips">See all</Link>}</h2>
       {recent.length ? (
@@ -101,6 +106,8 @@ export default async function Home() {
         </Link>
       )}
       {cal && <CalendarSync />}
+      </div>
+      </div>
     </div>
   );
 }

@@ -3,11 +3,12 @@ import Icon from "./Icon";
 import { dayLabel, miles, money, rateText } from "@/lib/format";
 
 // A trip, read-only: the big numbers, then the route stop by stop with the miles for each leg.
-export default function TripView({ t, colors = {}, who = false }) {
+export default function TripView({ t, colors = {}, who = false, children = null }) {
   const start = t.start_point || {};
   const startTitle = start.kind === "client" ? start.clientName : start.label || "Start";
   return (
-    <>
+    <div className="split">
+      <div className="split-a">
       <div className="slab rise">
         <p className="eyebrow">{dayLabel(t.trip_date, { year: "numeric" })}{who ? " · " + (t.user_name || t.user_email) : ""}</p>
         <span className="big">{miles(t.miles, false)}<small>mi</small></span>
@@ -21,6 +22,8 @@ export default function TripView({ t, colors = {}, who = false }) {
           Changed from {miles(t.calc_miles)} by {t.edited_by_name || "an admin"}{t.edit_note ? `: "${t.edit_note}"` : ""}
         </p>
       )}
+      </div>
+      <div className="split-b">
       <h2>Route</h2>
       <ol className="route">
         <li className="stop start">
@@ -57,7 +60,9 @@ export default function TripView({ t, colors = {}, who = false }) {
         Logged {new Date(t.created_at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" })}
         {t.source === "estimate" ? " · distance estimated" : t.source === "osrm" ? " · road miles from OpenStreetMap" : " · road miles from Google Maps"}
       </p>
-    </>
+      {children}
+      </div>
+    </div>
   );
 }
 

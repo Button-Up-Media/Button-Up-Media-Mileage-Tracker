@@ -33,6 +33,8 @@ export default async function AdminHome() {
         </p>
       </div>
 
+      <div className="split">
+      <div className="split-a">
       {pending[0].n > 0 && (
         <Link className="notice rise" href="/admin/team" style={{ textDecoration: "none" }}>
           <span className="ic"><Icon name="people" /></span>
@@ -50,6 +52,9 @@ export default async function AdminHome() {
         </div>
       </div>
       {people.length > 0 && <PayButton amount={total} block />}
+      </div>
+
+      <div className="split-b">
 
       <h2>By person</h2>
       {people.length ? (
@@ -99,6 +104,8 @@ export default async function AdminHome() {
           </ul>
         </>
       )}
+      </div>
+      </div>
     </div>
   );
 }

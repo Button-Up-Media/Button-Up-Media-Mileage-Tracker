@@ -127,6 +127,18 @@ export default function TripBuilder({ clients, home, rate, today, recent, prefil
   const startD = describe(trip.start);
   const legs = preview?.legs || [];
 
+  const total = (
+    <div className="tot">
+      <b>{preview ? <Counter value={preview.total} format={(n) => n.toFixed(1) + " mi"} /> : "0.0 mi"}</b>
+      <span>{calc ? "Working out the miles…" : preview ? <>{money(preview.amount)} at {rateText(preview.rate)}</> : rateText(rate)}</span>
+    </div>
+  );
+  const submitBtn = (
+    <button className={"btn" + (saving ? " busy" : "")} type="button" disabled={!ready} onClick={submit}>
+      {missingPurpose ? "Say what for" : "Submit trip"}
+    </button>
+  );
+
   return (
     <div className="page">
       <div className="lhead">
@@ -137,6 +149,8 @@ export default function TripBuilder({ clients, home, rate, today, recent, prefil
         <p style={{ margin: "-6px 0 16px" }}><span className="chip y"><Icon name="calendar" size={14} stroke={2.4} /> {prefill.eventTitle}</span></p>
       )}
 
+      <div className="split main-first">
+      <div className="split-a">
       <p className="lbl" style={{ margin: "0 0 8px" }}>When</p>
       <div className="datebar" role="group" aria-label="Day of the trip">
         {days.map((d, i) => (
@@ -191,6 +205,15 @@ export default function TripBuilder({ clients, home, rate, today, recent, prefil
         <span className="dot"><Icon name="plus" stroke={2.6} /></span>
         <span>{trip.stops.length ? "Add another stop" : "Where did you go?"}</span>
       </button>
+      </div>
+
+      <div className="split-b">
+      {/* Wide screens: the total and the submit button sit here instead of in the bottom bar. */}
+      <div className="sumcard">
+        <p className="lbl">Trip total</p>
+        {total}
+        {submitBtn}
+      </div>
 
       <div className="card flat" style={{ marginTop: 14 }}>
         <label className="toggle">
@@ -215,18 +238,15 @@ export default function TripBuilder({ clients, home, rate, today, recent, prefil
       {preview?.source === "estimate" && !calc && (
         <p className="small" style={{ color: "var(--sun)", fontWeight: 700 }}>Maps didn't answer, so this is a straight-line estimate. An admin may adjust it.</p>
       )}
+      </div>
+      </div>
 
       <div className="sumpad" aria-hidden="true" />
       <Portal>
         <div className="sumbar">
           <div className="in">
-            <div className="tot">
-              <b>{preview ? <Counter value={preview.total} format={(n) => n.toFixed(1) + " mi"} /> : "0.0 mi"}</b>
-              <span>{calc ? "Working out the miles…" : preview ? <>{money(preview.amount)} at {rateText(preview.rate)}</> : rateText(rate)}</span>
-            </div>
-            <button className={"btn" + (saving ? " busy" : "")} type="button" disabled={!ready} onClick={submit}>
-              {missingPurpose ? "Say what for" : "Submit trip"}
-            </button>
+            {total}
+            {submitBtn}
           </div>
         </div>
       </Portal>
