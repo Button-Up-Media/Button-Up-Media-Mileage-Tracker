@@ -7,7 +7,9 @@
 // otherwise it's tried again on the next build. The build log shows where every pin landed.
 //
 // A location can also carry "lookup" (other ways to write the address, tried when the address itself
-// isn't found) and "near" ([lat, lng]: every pin for it must land within 2.5 km of that spot).
+// isn't found), "near" ([lat, lng]: every pin for it must land within "within" meters of that spot,
+// 2500 unless set) and "repin" (a number: raise it to look the location up again and move a pin that
+// was already loaded, like after a wrong match).
 // Only production builds load clients, so a preview build can't add them to the live database.
 import { readFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
@@ -76,7 +78,7 @@ async function census(address) {
   u.searchParams.set("benchmark", "Public_AR_Current");
   u.searchParams.set("format", "json");
   const m = (await getJson(u)).result?.addressMatches?.[0];
-  return m ? { lat: m.coordinates.y, lng: m.coordinates.x, via: "census" } : null;
+  return m ? { lat: m.coordinates.y, lng: m.coordinates.x, via: "census", matched: m.matchedAddress } : null;
 }
 let lastOsm = 0;
 async function osm(address) {
@@ -88,7 +90,7 @@ async function osm(address) {
   u.searchParams.set("limit", "1");
   u.searchParams.set("countrycodes", "us");
   const r = (await getJson(u, { headers: { "User-Agent": UA } }))[0];
-  return r ? { lat: Number(r.lat), lng: Number(r.lon), via: "osm " + (r.addresstype || r.type || "") } : null;
+  return r ? { lat: Number(r.lat), lng: Number(r.lon), via: "osm " + (r.addresstype || r.type || ""), matched: r.display_name } : null;
 }
 const tryIt = async (fn, address) => {
   try {
@@ -99,8 +101,12 @@ const tryIt = async (fn, address) => {
   }
 };
 
-async function locateOne(address, near) {
-  const fits = (p) => (p && !p.error && near && meters(p, { lat: near[0], lng: near[1] }) > 2500 ? null : p);
+async function locateOne(address, loc) {
+  const fits = (p) => {
+    if (!p || p.error || !loc.near) return p;
+    const off = meters(p, { lat: loc.near[0], lng: loc.near[1] });
+    return off > (loc.within || 2500) ? { error: `${p.via.split(" ")[0]} put it ${Math.round(off)} m from where it should be (${String(p.matched || "").slice(0, 60)})` } : p;
+  };
   const g = fits(await tryIt(google, address));
   const c = fits(await tryIt(census, address));
   const o = fits(await tryIt(osm, address));
@@ -114,7 +120,7 @@ async function locate(loc) {
   if (Number.isFinite(loc.lat) && Number.isFinite(loc.lng)) return { lat: loc.lat, lng: loc.lng, via: "set by hand" };
   const errors = [];
   for (const address of [loc.address, ...(loc.lookup || [])]) {
-    const r = await locateOne(address, loc.near);
+    const r = await locateOne(address, loc);
     if (!r.error) return address === loc.address ? r : { ...r, via: `${r.via} as "${address}"` };
     errors.push(r.error);
   }
@@ -153,6 +159,7 @@ try {
   const { clients } = JSON.parse(readFileSync(file, "utf8"));
   const row = await q("select value from settings where key = 'seeded_clients'");
   const seeded = new Set(row[0]?.value?.keys || []);
+  const pins = { ...(row[0]?.value?.pins || {}) };
   const existing = new Set((await q("select lower(name) as n from clients")).map((r) => r.n));
   for (const c of clients) await dedupe(c.name);
   const todo = clients.filter((c) => !seeded.has(c.key));
@@ -189,9 +196,28 @@ try {
       throw e;
     }
     seeded.add(c.key);
+    for (const l of c.locations) if (l.repin) pins[`${c.key}/${l.label}`] = l.repin; // just looked up, no need to again
+  }
+  // Look up again any loaded location whose "repin" went up, and move its pin.
+  for (const c of clients) {
+    if (!seeded.has(c.key)) continue;
+    for (const l of c.locations) {
+      const tag = `${c.key}/${l.label}`;
+      if (!l.repin || l.repin <= (pins[tag] || 0)) continue;
+      const at = await locate(l);
+      if (at.error) {
+        console.log(`Client list: couldn't move the pin for ${c.name} – ${l.label}: ${at.error}. Will try again next build.`);
+        continue;
+      }
+      const moved = await q(`update client_locations set lat = $1, lng = $2, place_id = $3, address = $4
+        where label = $5 and client_id in (select id from clients where id = $6 or (lower(name) = lower($7) and created_by is null))
+        returning id`, [at.lat, at.lng, at.placeId || null, l.address, l.label, c.key, c.name]);
+      console.log(`Client list: moved the pin for ${c.name} – ${l.label} to ${at.lat.toFixed(5)}, ${at.lng.toFixed(5)} (${at.via}${at.check ? "; " + at.check : ""}${at.matched ? "; " + String(at.matched).slice(0, 70) : ""}), ${moved.length} location${moved.length === 1 ? "" : "s"}.`);
+      pins[tag] = l.repin;
+    }
   }
   await q(`insert into settings (key, value, updated_by) values ('seeded_clients', $1::jsonb, 'client list')
-    on conflict (key) do update set value = excluded.value, updated_at = now()`, [JSON.stringify({ keys: [...seeded] })]);
+    on conflict (key) do update set value = excluded.value, updated_at = now()`, [JSON.stringify({ keys: [...seeded], pins })]);
 } catch (e) {
   console.log("Client list: not loaded this time:", String(e.message || e).slice(0, 200));
   if (!soft) process.exitCode = 1;

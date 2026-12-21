@@ -38,7 +38,7 @@
     { "key": "riviera", "name": "Riviera", "color": "sky",
       "notes": "Riviera by Fabio Viviani, inside Hotel Maren.",
       "locations": [{ "label": "Hotel Maren", "address": "525 S Fort Lauderdale Beach Blvd, Fort Lauderdale, FL 33316",
-        "lookup": ["525 S Ft Lauderdale Beach Blvd, Fort Lauderdale, FL 33316", "525 S Atlantic Blvd, Fort Lauderdale, FL 33316", "Hotel Maren, Fort Lauderdale, FL"],
-        "near": [26.116, -80.105] }] }
+        "lookup": ["550 Seabreeze Blvd, Fort Lauderdale, FL 33316", "Hotel Maren, Fort Lauderdale, FL", "525 S Ft Lauderdale Beach Blvd, Fort Lauderdale, FL 33316"],
+        "near": [26.1158, -80.1050], "within": 500, "repin": 1 }] }
   ]
 }
