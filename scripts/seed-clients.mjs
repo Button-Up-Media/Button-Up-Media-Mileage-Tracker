@@ -5,6 +5,10 @@
 // Each address gets map coordinates from, in order: Google (when GOOGLE_MAPS_API_KEY is set), the US
 // Census geocoder, then OpenStreetMap. A client is only added once every one of its addresses is found;
 // otherwise it's tried again on the next build. The build log shows where every pin landed.
+//
+// A location can also carry "lookup" (other ways to write the address, tried when the address itself
+// isn't found) and "near" ([lat, lng]: every pin for it must land within 2.5 km of that spot).
+// Only production builds load clients, so a preview build can't add them to the live database.
 import { readFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 
@@ -18,6 +22,10 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 if (!url) {
   console.log("Client list: no DATABASE_URL, skipped.");
+  process.exit(0);
+}
+if (process.env.VERCEL && process.env.VERCEL_ENV !== "production") {
+  console.log(`Client list: skipped on ${process.env.VERCEL_ENV || "this"} builds; only production loads clients.`);
   process.exit(0);
 }
 
@@ -91,16 +99,52 @@ const tryIt = async (fn, address) => {
   }
 };
 
-async function locate(loc) {
-  if (Number.isFinite(loc.lat) && Number.isFinite(loc.lng)) return { lat: loc.lat, lng: loc.lng, via: "set by hand" };
-  const g = await tryIt(google, loc.address);
-  const c = await tryIt(census, loc.address);
-  const o = await tryIt(osm, loc.address);
+async function locateOne(address, near) {
+  const fits = (p) => (p && !p.error && near && meters(p, { lat: near[0], lng: near[1] }) > 2500 ? null : p);
+  const g = fits(await tryIt(google, address));
+  const c = fits(await tryIt(census, address));
+  const o = fits(await tryIt(osm, address));
   const best = [g, c, o].find((p) => p && !p.error);
   if (!best) return { error: [g, c, o].map((p) => p?.error).filter(Boolean).join("; ") || "no match" };
   // A second opinion, so the log shows how much the services agree.
   const other = [c, o].find((p) => p && !p.error && p !== best);
   return { ...best, check: other ? `${other.via.split(" ")[0]} ${Math.round(meters(best, other))} m away` : "no second opinion" };
+}
+async function locate(loc) {
+  if (Number.isFinite(loc.lat) && Number.isFinite(loc.lng)) return { lat: loc.lat, lng: loc.lng, via: "set by hand" };
+  const errors = [];
+  for (const address of [loc.address, ...(loc.lookup || [])]) {
+    const r = await locateOne(address, loc.near);
+    if (!r.error) return address === loc.address ? r : { ...r, via: `${r.via} as "${address}"` };
+    errors.push(r.error);
+  }
+  return { error: [...new Set(errors)].join("; ") };
+}
+
+// Two builds running at once could each add the same client. Keep one copy the loader made (the one
+// trips point at, else the oldest), move calendar matches over to it, and remove the others. A copy
+// that trips point at is never removed.
+async function dedupe(name) {
+  const rows = await q("select id from clients where lower(name) = lower($1) and created_by is null order by created_at, id", [name]);
+  if (rows.length < 2) return;
+  for (const r of rows) {
+    r.used = (await q("select 1 from trips where start_point->>'clientId' = $1 or stops @> $2::jsonb limit 1",
+      [r.id, JSON.stringify([{ clientId: r.id }])])).length > 0;
+  }
+  const keep = (rows.find((r) => r.used) || rows[0]).id;
+  for (const r of rows) {
+    if (r.id === keep) continue;
+    if (r.used) {
+      console.log(`Client list: ${name} is in the app twice and both copies have trips. Merge them by hand in Admin → Clients.`);
+      continue;
+    }
+    await q(`update calendar_events e set client_id = $1, location_id = (
+        select k.id from client_locations k join client_locations d on d.id = e.location_id
+        where k.client_id = $1 and k.label = d.label limit 1)
+      where e.client_id = $2`, [keep, r.id]);
+    await q("delete from clients where id = $1", [r.id]);
+    console.log(`Client list: removed a duplicate of ${name}.`);
+  }
 }
 
 // ---------- load ----------
@@ -110,6 +154,7 @@ try {
   const row = await q("select value from settings where key = 'seeded_clients'");
   const seeded = new Set(row[0]?.value?.keys || []);
   const existing = new Set((await q("select lower(name) as n from clients")).map((r) => r.n));
+  for (const c of clients) await dedupe(c.name);
   const todo = clients.filter((c) => !seeded.has(c.key));
   if (!todo.length) console.log("Client list: everything already loaded.");
   for (const c of todo) {
@@ -125,8 +170,14 @@ try {
       for (const l of missing) console.log(`Client list: couldn't place ${c.name} – ${l.label} (${l.address}): ${l.at.error}. Will try again next build.`);
       continue;
     }
-    const id = newId();
-    await q("insert into clients (id, name, color, notes) values ($1, $2, $3, $4)", [id, c.name, c.color || "sun", c.notes || ""]);
+    // The client's key is its id, so if another build got here first, this insert does nothing.
+    const id = c.key;
+    const made = await q("insert into clients (id, name, color, notes) values ($1, $2, $3, $4) on conflict (id) do nothing returning id",
+      [id, c.name, c.color || "sun", c.notes || ""]);
+    if (!made.length) {
+      seeded.add(c.key);
+      continue;
+    }
     try {
       for (const l of found) {
         await q("insert into client_locations (id, client_id, label, address, lat, lng, place_id) values ($1, $2, $3, $4, $5, $6, $7)",

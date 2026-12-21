@@ -37,6 +37,8 @@
       "locations": [{ "label": "Boca Raton", "address": "1928 NE 5th Ave, Boca Raton, FL 33431" }] },
     { "key": "riviera", "name": "Riviera", "color": "sky",
       "notes": "Riviera by Fabio Viviani, inside Hotel Maren.",
-      "locations": [{ "label": "Hotel Maren", "address": "525 S Fort Lauderdale Beach Blvd, Fort Lauderdale, FL 33316" }] }
+      "locations": [{ "label": "Hotel Maren", "address": "525 S Fort Lauderdale Beach Blvd, Fort Lauderdale, FL 33316",
+        "lookup": ["525 S Ft Lauderdale Beach Blvd, Fort Lauderdale, FL 33316", "525 S Atlantic Blvd, Fort Lauderdale, FL 33316", "Hotel Maren, Fort Lauderdale, FL"],
+        "near": [26.116, -80.105] }] }
   ]
 }
