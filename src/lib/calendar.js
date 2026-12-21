@@ -6,6 +6,7 @@ import { decrypt, encrypt, seal } from "./secure.js";
 import { notify } from "./push.js";
 import { listClients } from "./clients.js";
 import { TZ, addDays, todayIn } from "./format.js";
+import { matchClient } from "./match.js";
 
 const CID = () => process.env.GOOGLE_CALENDAR_CLIENT_ID || process.env.AUTH_GOOGLE_ID || "";
 const CSECRET = () => process.env.GOOGLE_CALENDAR_CLIENT_SECRET || process.env.AUTH_GOOGLE_SECRET || "";
@@ -97,34 +98,6 @@ async function accessToken(userId) {
     }
     throw e;
   }
-}
-
-const norm = (s) => String(s || "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
-
-// "Brewing Buddha shoot" -> the Brewing Buddha client (longest client name found in the title wins), and the
-// location if the client has just one, or if the event's location matches one of its addresses.
-export function matchClient(title, where, clients) {
-  const t = " " + norm(title) + " ", tight = norm(title).replace(/ /g, "");
-  let best = null;
-  for (const c of clients) {
-    const n = norm(c.name).replace(/^the /, "");
-    if (n.length < 2) continue;
-    if (t.includes(" " + n + " ") || (n.length >= 5 && tight.includes(n.replace(/ /g, "")))) {
-      if (!best || n.length > best.n.length) best = { c, n };
-    }
-  }
-  if (!best) return { clientId: null, locationId: null };
-  const locs = best.c.locations || [];
-  let locationId = locs.length === 1 ? locs[0].id : null;
-  const w = norm(where);
-  if (w && locs.length > 1) {
-    const hit = locs.find((l) => {
-      const head = norm(l.address).split(" ").slice(0, 3).join(" ");
-      return (head && w.includes(head)) || (l.label && w.includes(norm(l.label)));
-    });
-    if (hit) locationId = hit.id;
-  }
-  return { clientId: best.c.id, locationId };
 }
 
 const etDay = (iso) => todayIn(TZ, new Date(iso));

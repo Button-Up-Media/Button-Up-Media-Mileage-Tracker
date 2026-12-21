@@ -12,6 +12,7 @@ export default function TripRow({ t, colors = {}, today, href, who = false, i = 
         <div>
           <p className="t">{routeTitle(t.stops)}</p>
           <p className="s">
+            {t.source === "estimate" && !t.edited_at && <span className="est">Estimate · </span>}
             {who ? (t.user_name || t.user_email) + " · " : ""}
             {relDay(t.trip_date, today)} · {miles(t.miles)}
             {t.edited_at ? " · edited" : ""}

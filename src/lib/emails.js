@@ -27,12 +27,16 @@ export function tripEmail({ trip, user, url }) {
     return `<tr><td style="padding:8px 0;border-top:1px solid #eee"><b>${esc(name)}</b><br><span style="color:#6c6c75;font-size:13px">${esc(s.address || "")}</span>${why}</td>
 <td align="right" style="padding:8px 0;border-top:1px solid #eee;white-space:nowrap;color:#6c6c75">${esc(legMiles)}</td></tr>`;
   }).join("");
+  const est = trip.source === "estimate"
+    ? `<p style="margin:0 0 14px;padding:10px 14px;background:#fff3d1;border-left:4px solid #ffb938;border-radius:8px;font-size:14px"><b>Estimate:</b> maps were down, so the miles are a straight-line guess. Check them before payday.</p>`
+    : "";
   const inner = `<p style="margin:0 0 14px;font-size:16px">${esc(user.name || user.email)} logged a trip on <b>${esc(dayLabel(trip.trip_date))}</b>.</p>
+${est}
 ${big(miles(trip.miles), money(trip.amount))}
 <table width="100%" cellpadding="0" cellspacing="0" style="font-size:15px">${rows}</table>
-<p style="color:#6c6c75;font-size:13px;margin:14px 0 0">${esc(rateText(trip.rate))}${trip.note ? " · Note: " + esc(trip.note) : ""}${trip.source === "estimate" ? " · Distance is an estimate, check it" : ""}</p>`;
+<p style="color:#6c6c75;font-size:13px;margin:14px 0 0">${esc(rateText(trip.rate))}${trip.note ? " · Note: " + esc(trip.note) : ""}</p>`;
   return {
-    subject: `${user.name || user.email}: ${miles(trip.miles)} · ${money(trip.amount)} · ${routeTitle(trip.stops)}`,
+    subject: `${user.name || user.email}: ${miles(trip.miles)}${trip.source === "estimate" ? " (estimate)" : ""} · ${money(trip.amount)} · ${routeTitle(trip.stops)}`,
     html: shell("New trip logged", inner, { href: url, label: "Review trip" }),
     text: `${user.name || user.email} logged ${miles(trip.miles)} (${money(trip.amount)}) on ${dayLabel(trip.trip_date)}: ${routeTitle(trip.stops)}. Review: ${url}`,
   };

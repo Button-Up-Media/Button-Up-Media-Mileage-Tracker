@@ -17,6 +17,12 @@ export default function TripView({ t, colors = {}, who = false, children = null 
           <span>{rateText(t.rate)} · {t.status === "paid" ? "Paid" : "Owed"}</span>
         </div>
       </div>
+      {t.source === "estimate" && !t.edited_at && (
+        <div className="warn">
+          <b>Estimate: maps were down when this was logged.</b>
+          <span>{who ? "The miles are a straight-line guess. Check them and adjust below if they're off." : "The miles are a straight-line guess and may not be right. Let an admin know so they can check them."}</span>
+        </div>
+      )}
       {t.edited_at && Number(t.calc_miles) !== Number(t.miles) && (
         <p className="small mute" style={{ fontWeight: 650 }}>
           Changed from {miles(t.calc_miles)} by {t.edited_by_name || "an admin"}{t.edit_note ? `: "${t.edit_note}"` : ""}
@@ -58,7 +64,7 @@ export default function TripView({ t, colors = {}, who = false, children = null 
       )}
       <p className="small mute" style={{ marginTop: 12, fontWeight: 600 }}>
         Logged {new Date(t.created_at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" })}
-        {t.source === "estimate" ? " · distance estimated" : t.source === "osrm" ? " · road miles from OpenStreetMap" : " · road miles from Google Maps"}
+        {t.source === "estimate" ? " · miles estimated (maps were down)" : t.source === "osrm" ? " · road miles from OpenStreetMap" : " · road miles from Google Maps"}
       </p>
       {children}
       </div>

@@ -1,0 +1,42 @@
+{
+  "_about": "Button Up Media's clients, loaded once into the database by scripts/seed-clients.mjs during a Vercel build. After that, edit clients in the app (Admin > Clients); changes here only add clients that were never loaded. Addresses were checked against each business's own site and listings in Dec 2026.",
+  "clients": [
+    { "key": "tonis-sushi", "name": "Toni's Sushi", "color": "tomato",
+      "locations": [{ "label": "Miami Beach", "address": "1208 Washington Ave, Miami Beach, FL 33139" }] },
+    { "key": "fatty-crab", "name": "Fatty Crab", "color": "sun",
+      "locations": [
+        { "label": "Doral", "address": "2000 NW 87th Ave, Ste 7, Doral, FL 33172" },
+        { "label": "Miramar", "address": "11225 Miramar Pkwy, #237, Miramar, FL 33025" },
+        { "label": "Fort Lauderdale", "address": "1824 Cordova Rd, Fort Lauderdale, FL 33316" }
+      ] },
+    { "key": "zuru-ramen", "name": "Zuru Ramen", "color": "pink",
+      "locations": [
+        { "label": "Plantation", "address": "6971 W Broward Blvd, Plantation, FL 33317" },
+        { "label": "Miramar", "address": "11225 Miramar Pkwy, Ste 233, Miramar, FL 33025" },
+        { "label": "North Miami Beach", "address": "14651 Biscayne Blvd, North Miami Beach, FL 33181" }
+      ] },
+    { "key": "brewing-buddha", "name": "Brewing Buddha", "color": "lime",
+      "notes": "Brewing Buddha Cafe & Arthouse.",
+      "locations": [{ "label": "Pinecrest", "address": "8219 SW 124th St, Pinecrest, FL 33156" }] },
+    { "key": "la-sandwicherie", "name": "La Sandwicherie", "color": "sky",
+      "locations": [{ "label": "Wynwood", "address": "169 NW 23rd St, Unit 102, Miami, FL 33127" }] },
+    { "key": "circle-house-coffee", "name": "Circle House Coffee", "color": "mint",
+      "locations": [{ "label": "Flagler Village", "address": "727 NE 3rd Ave, Fort Lauderdale, FL 33304" }] },
+    { "key": "mestizo", "name": "Mestizo", "color": "violet",
+      "locations": [{ "label": "Key Biscayne", "address": "600 Crandon Blvd, Suite 130, Key Biscayne, FL 33149" }] },
+    { "key": "italian-food-company", "name": "Italian Food Company", "color": "cobalt",
+      "notes": "Concepts: Italian Food Company, Italian Food Company Express, Lido 73. All in the Upper Keys.",
+      "locations": [
+        { "label": "Key Largo", "address": "98070 Overseas Hwy, Key Largo, FL 33037" },
+        { "label": "Islamorada", "address": "82779 Overseas Hwy, Islamorada, FL 33036" },
+        { "label": "Express – Tavernier", "address": "92330 Overseas Hwy, Tavernier, FL 33070" },
+        { "label": "Lido 73 – Tavernier", "address": "90451 Old Hwy, Tavernier, FL 33070" }
+      ] },
+    { "key": "sushi-taxi", "name": "Sushi Taxi", "color": "sun",
+      "notes": "Florida locations only. Boca Raton is opening soon; add the others once they're announced.",
+      "locations": [{ "label": "Boca Raton", "address": "1928 NE 5th Ave, Boca Raton, FL 33431" }] },
+    { "key": "riviera", "name": "Riviera", "color": "sky",
+      "notes": "Riviera by Fabio Viviani, inside Hotel Maren.",
+      "locations": [{ "label": "Hotel Maren", "address": "525 S Fort Lauderdale Beach Blvd, Fort Lauderdale, FL 33316" }] }
+  ]
+}

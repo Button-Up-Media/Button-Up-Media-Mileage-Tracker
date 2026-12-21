@@ -19,7 +19,7 @@ export const POST = route(async ({ req, user, body }) => {
       await Promise.all([
         sendMail({ to: mailTo.filter((a) => a.id !== user.id).map((a) => a.email), ...tripEmail({ trip, user, url }) }),
         ...pushTo.filter((a) => a.id !== user.id).map((a) => notify(a.id, {
-          title: `${user.name || user.email} logged ${miles(trip.miles)}`,
+          title: `${user.name || user.email} logged ${miles(trip.miles)}${trip.source === "estimate" ? " (estimate)" : ""}`,
           body: `${money(trip.amount)} · ${routeTitle(trip.stops)}`,
           url: `/admin/trips/${trip.id}`,
           item: "trip:" + trip.id,

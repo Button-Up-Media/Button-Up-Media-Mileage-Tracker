@@ -236,7 +236,10 @@ export default function TripBuilder({ clients, home, rate, today, recent, prefil
       )}
       {calcErr && <p className="err">{calcErr}</p>}
       {preview?.source === "estimate" && !calc && (
-        <p className="small" style={{ color: "var(--sun)", fontWeight: 700 }}>Maps didn't answer, so this is a straight-line estimate. An admin may adjust it.</p>
+        <div className="warn" role="status">
+          <b>Maps are down, so these miles are an estimate.</b>
+          <span>They're measured in a straight line and may not be right. You can still submit: the trip gets an Estimate tag. Let an admin know so they can check the miles.</span>
+        </div>
       )}
       </div>
       </div>
@@ -265,7 +268,9 @@ export default function TripBuilder({ clients, home, rate, today, recent, prefil
           <p className="eyebrow">Trip logged · {dayLabel(done.trip_date)}</p>
           <div className="big"><Counter value={done.miles} format={(n) => n.toFixed(1)} ms={800} /><small> mi</small></div>
           <div className="amt">{money(done.amount)}</div>
-          <p>It's in for your next check. Nothing else to do.</p>
+          <p>{done.source === "estimate"
+            ? "Maps were down, so these miles are an estimate. Let an admin know so they can check them."
+            : "It's in for your next check. Nothing else to do."}</p>
           <div className="btns">
             <button className="btn" type="button" onClick={() => { router.push("/"); router.refresh(); }}>Done</button>
             <button className="btn ghost" type="button" onClick={again}>Log another</button>

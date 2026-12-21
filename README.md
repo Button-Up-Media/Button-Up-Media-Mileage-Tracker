@@ -28,6 +28,8 @@ In Vercel: Storage → Create → Neon Postgres, connected to this project. That
 
 You don't have to run anything by hand: every Vercel build runs the migration first (the `vercel-build` script), so connecting the database and redeploying creates the tables. `npm run db:migrate` does the same from your own computer. It's safe to run again (everything is `create ... if not exists`).
 
+The same build also loads the client list in `db/clients.json` (Button Up's clients and their locations), once per client. Each address gets its map pin from Google when `GOOGLE_MAPS_API_KEY` is set, otherwise from the US Census geocoder or OpenStreetMap, and the build log shows where every pin landed. A client whose addresses can't all be found is tried again on the next build. Clients already loaded, or added in the app under the same name, are left alone, so edit clients in the app (Admin → Clients) rather than in the file. To add a new client from the file, give it a new `key`.
+
 ### 2. Environment variables
 In Vercel → Settings → Environment Variables. Never put them in the repo. `.env.example` lists every one with notes.
 
