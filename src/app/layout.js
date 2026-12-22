@@ -2,6 +2,7 @@ import { Archivo } from "next/font/google";
 import "./globals.css";
 import Toaster from "@/components/Toaster";
 import SWRegister from "@/components/SWRegister";
+import ReturnNote from "@/components/ReturnNote";
 
 const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
 
@@ -29,6 +30,7 @@ export default function RootLayout({ children }) {
       <body>
         {children}
         <Toaster />
+        <ReturnNote />
         <SWRegister />
       </body>
     </html>

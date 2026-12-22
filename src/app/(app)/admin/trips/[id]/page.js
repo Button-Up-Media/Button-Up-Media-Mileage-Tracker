@@ -5,6 +5,7 @@ import { clientColors } from "@/lib/clients";
 import { routeTitle } from "@/lib/format";
 import TripView from "@/components/TripView";
 import { TripEditor } from "@/components/AdminActions";
+import BackLink from "@/components/BackLink";
 
 export const metadata = { title: "Trip · Mileage" };
 
@@ -17,6 +18,7 @@ export default async function AdminTrip({ params }) {
   const plain = { id: t.id, miles: t.miles, trip_date: t.trip_date, edit_note: t.edit_note, status: t.status, rate: t.rate };
   return (
     <div className="page">
+      <BackLink href="/admin/trips" />
       <div className="head"><h1 className="md">{routeTitle(t.stops)}</h1></div>
       <TripView t={t} colors={colors} who>
         <TripEditor t={plain} />

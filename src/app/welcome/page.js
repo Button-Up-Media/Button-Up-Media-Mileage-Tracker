@@ -13,14 +13,15 @@ export default async function Welcome() {
   const cal = await connection(u.id);
   const s = u.setup || {};
   const hasHome = u.home_lat != null;
-  const start = !hasHome ? "hello" : !s.calendar && !cal ? "calendar" : !s.install ? "install" : !s.notify ? "notify" : "done";
+  const ready = calendarReady();
+  const start = !hasHome ? "hello" : !s.calendar && !cal && ready ? "calendar" : !s.install ? "install" : !s.notify ? "notify" : "done";
   return (
     <Wizard
       name={u.name}
       start={start}
       home={{ label: u.home_label, address: u.home_address }}
       calendar={cal ? { email: cal.google_email } : null}
-      calendarReady={calendarReady()}
+      calendarReady={ready}
     />
   );
 }

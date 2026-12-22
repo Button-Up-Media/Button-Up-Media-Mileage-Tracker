@@ -15,7 +15,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--f);over
 a{color:inherit}
 button{font-family:inherit;color:inherit}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--y);outline-offset:2px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* ---------- motion ---------- */
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -23,7 +22,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 @keyframes pop{0%{opacity:0;transform:scale(.6)}70%{transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
 @keyframes sheetIn{from{transform:translateY(100%)}to{transform:none}}
 @keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
-@keyframes drive{0%{transform:translateX(-130%)}45%,60%{transform:translateX(0)}100%{transform:translateX(160%)}}
 @keyframes driveIn{from{transform:translateX(-120vw)}to{transform:none}}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @keyframes draw{from{stroke-dashoffset:60}to{stroke-dashoffset:0}}
@@ -44,7 +42,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 
 /* ---------- layout ---------- */
 .wrap{max-width:720px;margin:0 auto;padding:14px max(16px,4vw) calc(110px + var(--safe-b))}
-.wrap.notabs{padding-bottom:calc(40px + var(--safe-b))}
 .brandbar{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 14px}
 .brandbar a.home{display:flex;align-items:center;gap:9px;text-decoration:none}
 .brandbar svg{width:34px;height:34px;flex:none;border-radius:9px}
@@ -58,6 +55,9 @@ h1,.h1{font:900 clamp(44px,12vw,72px)/.9 var(--f);font-stretch:66%;letter-spacin
 h1.md{font-size:clamp(36px,9vw,56px)}
 .sub{margin:8px 0 0;color:var(--mute);font-weight:600}
 .head{margin:6px 0 22px}
+.backlink{display:inline-flex;align-items:center;gap:2px;min-height:40px;margin:-6px 0 0 -6px;padding:0 12px 0 4px;border-radius:12px;color:var(--mute);font-weight:700;font-size:14.5px;text-decoration:none;transition:color .15s}
+.backlink:hover{color:var(--ink)}
+.backlink:active{transform:scale(.97)}
 h2{font:900 30px/1 var(--f);font-stretch:74%;margin:34px 0 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;letter-spacing:-.005em}
 h2 a,h2 span{font:700 14px var(--f);color:var(--mute);font-stretch:100%;text-decoration:none}
 h2 a:hover{color:var(--ink)}
@@ -77,7 +77,6 @@ p{margin:0 0 10px}
 .btn.ghost{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
 .btn.ghost:hover{box-shadow:inset 0 0 0 1.5px var(--ink);filter:none}
 .btn.dark{background:var(--card2);color:var(--ink)}
-.btn.ink{background:var(--ink);color:var(--onc)}
 .btn.danger{background:none;color:var(--tomato);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--tomato) 60%,transparent)}
 .btn.sm{min-height:40px;padding:0 15px;font-size:14.5px}
 .btn.xs{min-height:34px;padding:0 12px;font-size:13.5px}
@@ -100,9 +99,6 @@ p{margin:0 0 10px}
 .slab .big small{font-size:.42em;letter-spacing:0;margin-left:.12em}
 .slab .row2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:6px 14px;margin-top:12px;font:800 19px/1.15 var(--f);font-stretch:86%}
 .slab .row2 span{opacity:.78;font:700 14.5px var(--f);font-stretch:100%}
-.slab.dark{background:var(--card);color:var(--ink)}
-.slab.dark::after{background:rgba(255,255,255,.04)}
-.slab.cobalt{background:var(--cobalt);color:#fff}.slab.pink{background:var(--pink)}.slab.violet{background:var(--violet)}.slab.lime{background:var(--lime)}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 12px}
 .stat{background:var(--card);border-radius:22px;padding:14px 16px}
 .stat b{display:block;font:900 40px/.9 var(--f);font-stretch:64%;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
@@ -130,12 +126,10 @@ button.row{width:calc(100% + 16px);border:0;background:none;text-align:left;curs
 .card{background:var(--card);border-radius:22px;padding:16px 18px;margin:0 0 10px}
 .card.flat{padding:4px 18px}
 .card h3{margin-top:2px}
-.sep{height:1px;background:var(--line);margin:12px 0}
 
 /* ---------- chips ---------- */
 .chip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--card2);white-space:nowrap;color:var(--ink)}
-.chip.y{background:var(--y);color:var(--onc)}.chip.lime{background:var(--lime);color:var(--onc)}.chip.hot{background:var(--tomato);color:var(--onc)}
-.chip.vio{background:var(--violet);color:var(--onc)}.chip.pink{background:var(--pink);color:var(--onc)}.chip.ghost{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--mute)}
+.chip.y{background:var(--y);color:var(--onc)}
 .seg{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 14px;padding:2px 16px}
 .seg::-webkit-scrollbar{display:none}
 .seg button,.seg a{flex:none;font:750 14px var(--f);min-height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--card2);color:var(--ink);cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;transition:background-color .2s,color .2s,transform .12s}
@@ -143,11 +137,6 @@ button.row{width:calc(100% + 16px);border:0;background:none;text-align:left;curs
 .seg [aria-pressed=true],.seg [aria-current=page]{background:var(--y);color:var(--onc)}
 
 /* ---------- home: quick tiles (Spotify's "good evening" grid) and a sideways scroller ---------- */
-.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 8px}
-.tile{display:flex;align-items:center;gap:12px;background:var(--card2);border-radius:12px;overflow:hidden;min-height:60px;text-decoration:none;font:800 15px/1.15 var(--f);padding-right:10px;transition:background-color .15s,transform .12s var(--ease);border:0;cursor:pointer;text-align:left;color:var(--ink)}
-.tile:hover{background:var(--card3)}
-.tile:active{transform:scale(.97)}
-.tile .cover{width:60px;height:60px;border-radius:0}
 .scroller{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px;padding:2px 16px 6px}
 .scroller::-webkit-scrollbar{display:none}
 .shoot{flex:none;width:156px;scroll-snap-align:start;text-decoration:none;color:inherit;display:grid;gap:8px}
@@ -167,6 +156,12 @@ button.row{width:calc(100% + 16px);border:0;background:none;text-align:left;curs
 .notice p{margin:0;font-weight:700;font-size:15px;line-height:1.3}
 .notice small{display:block;color:var(--mute);font-weight:600;font-size:13px;margin-top:2px}
 .notice .btn{margin-left:auto}
+/* a setup card on Home: words on top, its one button underneath, "not now" in the corner */
+.nudge{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 12px;align-items:start}
+.nudge .ic{grid-row:1/3}
+.nudge .btn{grid-column:2;grid-row:2;justify-self:start;margin:10px 0 0}
+.nudge .x{grid-column:3;grid-row:1;border:0;background:none;padding:0;cursor:pointer;width:36px;height:36px;margin:-8px -10px 0 -4px;border-radius:50%;display:grid;place-items:center;color:var(--mute)}
+.nudge .x:hover{color:var(--ink)}
 
 /* ---------- forms ---------- */
 .field{display:grid;gap:6px;margin:0 0 14px}
@@ -210,7 +205,7 @@ input[type=date].input{padding-right:12px}
 .picked small{display:block;color:var(--mute);font-size:13px;font-weight:600}
 
 /* ---------- tab bar ---------- */
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(12,12,13,.96);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + var(--safe-b));transform:translateZ(0)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(12,12,13,.96);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + var(--safe-b))}
 .tabs .in{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));max-width:720px;margin:0 auto}
 .tabs .ind{position:absolute;left:0;top:0;bottom:0;width:calc(100% / var(--n));padding:0 4px;transform:translateX(calc(var(--at) * 100%));transition:transform .34s var(--spring);pointer-events:none}
 .tabs .ind::before{content:"";display:block;height:100%;border-radius:16px;background:var(--y)}
@@ -224,7 +219,7 @@ input[type=date].input{padding-right:12px}
 
 /* ---------- bottom sheet ---------- */
 .scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);animation:fade .2s ease both}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:88vh;max-height:88dvh;background:var(--card);border-radius:28px 28px 0 0;display:flex;flex-direction:column;animation:sheetIn .34s var(--ease) both;padding-bottom:var(--safe-b);max-width:720px;margin:0 auto;will-change:transform}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:88vh;max-height:88dvh;background:var(--card);border-radius:28px 28px 0 0;display:flex;flex-direction:column;animation:sheetIn .34s var(--ease) both;padding-bottom:var(--safe-b);max-width:720px;margin:0 auto}
 @keyframes sheetOut{to{transform:translateY(100%)}}
 @keyframes fadeOut{to{opacity:0}}
 .sheet.closing{animation:sheetOut .22s ease-in both}
@@ -278,9 +273,6 @@ input[type=date].input{padding-right:12px}
 .stop .body .why{color:var(--ink);opacity:.85;font-size:13.5px;margin-top:3px;white-space:normal}
 .stop .leg{font:900 19px/1 var(--f);font-stretch:70%;color:var(--mute);min-width:68px;text-align:right;font-variant-numeric:tabular-nums}
 .stop .leg.on{color:var(--y)}
-.stop .acts{display:flex;gap:4px}
-.stop .icon-btn{width:36px;height:36px;background:none}
-.stop .icon-btn svg{width:19px;height:19px;color:var(--mute)}
 button.stop-body{all:unset;cursor:pointer;display:block}
 .addstop{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;width:100%;border:0;background:none;color:var(--ink);padding:8px 0;cursor:pointer;text-align:left;position:relative}
 .addstop::before{content:"";position:absolute;left:19px;top:-8px;height:16px;width:2px;background:var(--line)}
@@ -313,9 +305,6 @@ button.stop-body{all:unset;cursor:pointer;display:block}
 .done .btn.ghost{background:none;color:var(--onc);box-shadow:inset 0 0 0 1.5px var(--onc)}
 
 /* ---------- trip detail ---------- */
-.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0;font-size:15px}
-.kv dt{color:var(--mute);font-weight:700}
-.kv dd{margin:0;font-weight:650;text-align:right;overflow-wrap:anywhere}
 
 /* ---------- toast ---------- */
 .toast{position:fixed;left:50%;bottom:calc(92px + var(--safe-b));z-index:90;transform:translateX(-50%);background:var(--ink);color:var(--onc);border-radius:999px;padding:12px 20px;font-weight:750;font-size:15px;box-shadow:0 10px 34px rgba(0,0,0,.55);width:max-content;max-width:calc(100vw - 32px);animation:toastIn .26s var(--spring) both;display:flex;align-items:center;gap:10px}
@@ -349,7 +338,6 @@ button.stop-body{all:unset;cursor:pointer;display:block}
 .wiz-bars span.on::after{transform:none;opacity:1}
 .wiz-stage{flex:1;display:flex;flex-direction:column;justify-content:center;padding:28px 0 18px}
 .wiz-step{animation:rise .42s var(--ease) both}
-.wiz-step.back{animation-name:fade}
 .wiz .eyebrow{margin:0 0 10px;font:800 13.5px var(--f);letter-spacing:.08em;text-transform:uppercase;opacity:.65}
 .wiz h1{font-size:clamp(54px,15vw,96px);line-height:.86;margin:0 0 16px}
 .wiz .lede{font:650 18px/1.4 var(--f);margin:0 0 22px;max-width:34ch;opacity:.86}
@@ -409,8 +397,10 @@ details.more>div{padding:0 0 14px;animation:rise .25s var(--ease) both}
 @keyframes dialogOut{to{opacity:0;transform:translate(-50%,-47%)}}
 @keyframes dialogIn{from{opacity:0;transform:translate(-50%,-47%) scale(.98)}to{opacity:1;transform:translate(-50%,-50%)}}
 @media(min-width:760px){
+  /* trip logged: the words sit in the middle of a wide window, the road still runs edge to edge */
+  .done{padding-left:max(6vw,calc(50vw - 300px));padding-right:max(6vw,calc(50vw - 300px))}
+  .done .road::after{left:-50vw;right:-50vw}
   .wrap{max-width:920px;padding-top:22px}
-  .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
   .toast{bottom:calc(100px + var(--safe-b))}
   .people{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
   .panels{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:36px clamp(24px,3vw,48px);align-items:start;margin-top:10px}

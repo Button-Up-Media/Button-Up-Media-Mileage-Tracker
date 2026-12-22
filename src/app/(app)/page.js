@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/session";
 import { listTrips, totalsFor } from "@/lib/trips";
-import { connection, etHour, shootsFor } from "@/lib/calendar";
+import { calendarReady, connection, etHour, shootsFor } from "@/lib/calendar";
 import { nextPayday } from "@/lib/payroll";
 import { clientColors } from "@/lib/clients";
 import { TZ, dayLabel, firstName, greeting, miles, money, relDay, todayIn } from "@/lib/format";
 import Icon from "@/components/Icon";
 import Cover from "@/components/Cover";
 import TripRow from "@/components/TripRow";
-import { CalendarSync, DismissShoot, PushNudge } from "@/components/HomeHelpers";
+import { CalendarSync, DismissShoot, SetupNudges } from "@/components/HomeHelpers";
 
 export const metadata = { title: "Mileage" };
 
@@ -35,7 +35,7 @@ export default async function Home() {
         <div><b>Log a trip</b><span>Where did you drive for work?</span></div>
       </Link>
 
-      <PushNudge />
+      <SetupNudges calendar={!cal && calendarReady()} />
 
       {toLog.length > 0 && (
         <>
@@ -95,16 +95,6 @@ export default async function Home() {
         </>
       )}
 
-      {!cal && (
-        <Link className="notice rise" href="/me#calendar" style={{ textDecoration: "none", marginTop: 26 }}>
-          <span className="ic"><Icon name="calendar" /></span>
-          <div style={{ flex: 1 }}>
-            <p>Connect your work calendar</p>
-            <small>Shoots like "Brewing Buddha shoot" show up here, with a reminder after each one.</small>
-          </div>
-          <Icon name="right" size={20} />
-        </Link>
-      )}
       {cal && <CalendarSync />}
       </div>
       </div>

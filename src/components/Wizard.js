@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, toast } from "@/client/api";
 import { installed, isIOS } from "@/client/device";
@@ -10,8 +10,7 @@ import PushToggle from "./PushToggle";
 import Mark from "./Mark";
 import Icon from "./Icon";
 
-const STEPS = ["hello", "home", "calendar", "install", "notify", "done"];
-const COUNTED = ["home", "calendar", "install", "notify"];
+const ALL = ["hello", "home", "calendar", "install", "notify", "done"];
 
 function Check() {
   return (
@@ -31,9 +30,19 @@ export default function Wizard({ name, start, home, calendar, calendarReady }) {
   const [ios, setIos] = useState(false);
   useEffect(() => { setInApp(installed()); setIos(isIOS()); }, []);
 
+  // A step with nothing to do on this device is left out, so nobody taps through an empty screen: the calendar while
+  // it isn't switched on, and reminders on an iPhone that isn't running the Home Screen app yet (Home offers them there).
+  const steps = useMemo(
+    () => ALL.filter((s) => (s !== "calendar" || calendar || calendarReady) && (s !== "notify" || !ios || inApp)),
+    [calendar, calendarReady, ios, inApp],
+  );
+  const counted = steps.filter((s) => s !== "hello" && s !== "done");
+  const after = useCallback((s) => ALL.slice(ALL.indexOf(s) + 1).find((x) => steps.includes(x)) || "done", [steps]);
+
   const go = useCallback((s) => { setStep(s); window.scrollTo({ top: 0 }); }, []);
   const mark = (setup) => api("/api/me", { setup }).catch(() => {});
-  const next = () => go(STEPS[STEPS.indexOf(step) + 1]);
+  const next = () => go(after(step));
+  useEffect(() => { if (!steps.includes(step)) setStep(after(step)); }, [steps, step, after]);
 
   // Back from Google's calendar screen in another window: check again.
   useEffect(() => {
@@ -57,12 +66,13 @@ export default function Wizard({ name, start, home, calendar, calendarReady }) {
     }
   }
 
-  const at = COUNTED.indexOf(step);
+  const at = counted.indexOf(step);
+  const count = `Step ${at + 1} of ${counted.length}`;
   const yellow = step === "hello" || step === "done";
   return (
     <main className={"wiz" + (yellow ? " y" : "")}>
       <div className="wiz-bars" aria-hidden="true">
-        {COUNTED.map((s, i) => <span key={s} className={(at > i || step === "done") ? "on" : at === i ? "on" : ""} />)}
+        {counted.map((s, i) => <span key={s} className={at >= i || step === "done" ? "on" : ""} />)}
       </div>
       <div className="wiz-stage">
         <div className="wiz-step" key={step}>
@@ -71,12 +81,12 @@ export default function Wizard({ name, start, home, calendar, calendarReady }) {
               <span className="art" style={{ display: "block" }}><Mark /></span>
               <p className="eyebrow">Welcome to Mileage</p>
               <h1>Hey {firstName(name)}.</h1>
-              <p className="lede">Log your work drives, and the miles land on your paycheck. Four quick steps and you're set.</p>
+              <p className="lede">Log your work drives, and the miles land on your paycheck. A few quick steps and you're set.</p>
             </>
           )}
           {step === "home" && (
             <>
-              <p className="eyebrow">Step 1 of 4</p>
+              <p className="eyebrow">{count}</p>
               <h1>Where do you leave from?</h1>
               <p className="lede">Your home base. Every trip starts here, unless you change it when you log one.</p>
               {!editHome ? (
@@ -88,36 +98,31 @@ export default function Wizard({ name, start, home, calendar, calendarReady }) {
           )}
           {step === "calendar" && (
             <>
-              <p className="eyebrow">Step 2 of 4</p>
+              <p className="eyebrow">{count}</p>
               <h1>Connect your work calendar.</h1>
               <p className="lede">When a shoot is on your Google Calendar, like "Brewing Buddha shoot", Mileage reminds you to log the drive once it's over.</p>
-              {calendar ? (
+              {calendar && (
                 <div className="state"><span className="ic on"><Icon name="check" stroke={2.6} /></span><div>Connected<small>{calendar.email}</small></div></div>
-              ) : !calendarReady ? (
-                <p className="small mute">Calendar connections aren't switched on yet. You can do this later from the Me tab.</p>
-              ) : null}
+              )}
             </>
           )}
           {step === "install" && (
             <>
-              <p className="eyebrow">Step 3 of 4</p>
+              <p className="eyebrow">{count}</p>
               <h1>Put it on your Home Screen.</h1>
               <p className="lede">Mileage opens like an app, and it's how reminders reach your phone.</p>
               <InstallSteps onInstalled={() => setInApp(true)} />
+              {ios && !inApp && (
+                <p className="small mute" style={{ marginTop: 14 }}>The Home Screen app asks you to sign in once more. After that it offers to turn on reminders.</p>
+              )}
             </>
           )}
           {step === "notify" && (
             <>
-              <p className="eyebrow">Step 4 of 4</p>
+              <p className="eyebrow">{count}</p>
               <h1>Turn on reminders.</h1>
-              {ios && !inApp ? (
-                <p className="lede">On iPhone this works from the Home Screen app. Open Mileage from your Home Screen, sign in, and tap Turn on there. We'll remind you.</p>
-              ) : (
-                <>
-                  <p className="lede">One ping after each shoot to log the drive. Nothing else.</p>
-                  <PushToggle big onOn={() => setPushOn(true)} />
-                </>
-              )}
+              <p className="lede">One ping after each shoot to log the drive. Nothing else.</p>
+              <PushToggle big onOn={() => setPushOn(true)} />
             </>
           )}
           {step === "done" && (
@@ -143,8 +148,8 @@ export default function Wizard({ name, start, home, calendar, calendarReady }) {
           )
         )}
         {step === "calendar" && (
-          calendar || !calendarReady ? (
-            <button className="btn" type="button" onClick={() => { if (!calendar) mark({ calendar: "skipped" }); next(); }}>Continue</button>
+          calendar ? (
+            <button className="btn" type="button" onClick={next}>Continue</button>
           ) : (
             <>
               <button className="btn ghost" type="button" onClick={() => { mark({ calendar: "skipped" }); next(); }}>Skip for now</button>
@@ -166,7 +171,7 @@ export default function Wizard({ name, start, home, calendar, calendarReady }) {
           pushOn ? (
             <button className="btn" type="button" onClick={next}>Continue</button>
           ) : (
-            <button className="btn ghost" type="button" onClick={() => { mark({ notify: "skipped" }); next(); }}>{ios && !inApp ? "Finish setup" : "Not now"}</button>
+            <button className="btn ghost" type="button" onClick={() => { mark({ notify: "skipped" }); next(); }}>Not now</button>
           )
         )}
         {step === "done" && (

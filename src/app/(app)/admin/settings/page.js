@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { requireUser } from "@/lib/session";
 import { getSettings } from "@/lib/settings";
 import { paydays } from "@/lib/payroll";
@@ -9,6 +8,7 @@ import { adminEmails } from "@/lib/users";
 import { sql } from "@/lib/db";
 import { TZ, dayLabel, rateText, todayIn } from "@/lib/format";
 import Icon from "@/components/Icon";
+import PushToggle from "@/components/PushToggle";
 import { AdminPrefs, PayrollEditor, RateEditor, SignupEditor, TestEmail } from "@/components/AdminActions";
 
 export const metadata = { title: "Settings · Mileage" };
@@ -59,7 +59,8 @@ export default async function Settings() {
       <section>
       <h2>Your notifications</h2>
       <AdminPrefs prefs={u.prefs || {}} />
-      <p className="small mute">Push needs notifications turned on for this device in <Link href="/me#notifications">Me</Link>.</p>
+      <p className="lbl" style={{ margin: "16px 0 8px" }}>Pushes on this device</p>
+      <PushToggle why="to get trip and payday pushes here" />
 
       </section>
 

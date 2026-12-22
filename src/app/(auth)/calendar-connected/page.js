@@ -8,13 +8,16 @@ const WHY = {
   setup: "Calendar connections aren't set up on the server yet (the Google client id and secret). Tell Juan.",
   expired: "That took too long. Start again from the app.",
   denied: "Google didn't give access. You can try again any time from the Me tab.",
+  box: "Google needs the calendar box ticked on its screen. Try again from the Me tab.",
+  failed: "Something went wrong on the way back from Google. Try again from the Me tab.",
 };
+const BACK = { home: "/", me: "/me", welcome: "/welcome" };
 
 export default async function Connected({ searchParams }) {
   const sp = await searchParams;
-  const back = sp?.back === "welcome" ? "/welcome" : "/me";
+  const back = BACK[sp?.back] || "/me";
   const ok = Boolean(sp?.ok);
-  const why = sp?.error ? WHY[sp.error] || String(sp.error).slice(0, 160) : "";
+  const why = sp?.error ? WHY[sp.error] || WHY.failed : "";
   return (
     <AuthShell>
       {ok && (

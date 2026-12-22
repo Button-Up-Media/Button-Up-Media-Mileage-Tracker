@@ -35,7 +35,8 @@ export default auth((req) => {
   const open = OPEN_PAGES.has(pathname) || OPEN_API.some((p) => pathname.startsWith(p));
 
   if (!req.auth && !open) {
-    if (pathname.startsWith("/api/")) {
+    // The calendar "Connect" link is opened like a page, so it gets the sign-in screen rather than a line of code.
+    if (pathname.startsWith("/api/") && pathname !== "/api/calendar/connect") {
       return NextResponse.json({ error: "Sign in first" }, { status: 401, headers: { "Cache-Control": "no-store" } });
     }
     return NextResponse.redirect(new URL("/login", req.nextUrl));

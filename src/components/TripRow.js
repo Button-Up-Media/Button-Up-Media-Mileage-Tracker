@@ -7,7 +7,8 @@ export default function TripRow({ t, colors = {}, today, href, who = false, i = 
   const first = (t.stops || []).find((s) => s.kind === "client");
   return (
     <li className="rise" style={{ "--i": i }}>
-      <Link className="row" href={href}>
+      {/* No pre-loading: a long list would otherwise fetch every trip it scrolls past. The page loads on the tap. */}
+      <Link className="row" href={href} prefetch={false}>
         {first ? <Cover name={first.clientName} color={colors[first.clientId]} /> : <Cover icon="pin" />}
         <div>
           <p className="t">{routeTitle(t.stops)}</p>

@@ -232,7 +232,7 @@ export default function TripBuilder({ clients, home, rate, today, recent, prefil
       </details>
 
       {!homeReady && trip.start.kind === "home" && (
-        <p className="err">Set your home base first. <Link href="/me">Go to Me</Link></p>
+        <p className="err">Set your home base first. <Link href="/me#home">Set it on the Me tab</Link></p>
       )}
       {calcErr && <p className="err">{calcErr}</p>}
       {preview?.source === "estimate" && !calc && (

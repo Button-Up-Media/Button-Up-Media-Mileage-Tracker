@@ -5,6 +5,7 @@ import { clientColors } from "@/lib/clients";
 import { routeTitle } from "@/lib/format";
 import TripView from "@/components/TripView";
 import TripActions from "@/components/TripActions";
+import BackLink from "@/components/BackLink";
 
 export const metadata = { title: "Trip · Mileage" };
 
@@ -16,6 +17,7 @@ export default async function Trip({ params }) {
   const colors = await clientColors();
   return (
     <div className="page">
+      <BackLink href="/trips" />
       <div className="head"><h1 className="md">{routeTitle(t.stops)}</h1></div>
       <TripView t={t} colors={colors}>
         {t.user_id === u.id && <TripActions id={t.id} canDelete={t.status !== "paid"} />}

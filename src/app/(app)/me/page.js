@@ -1,11 +1,9 @@
-import Link from "next/link";
 import { requireUser } from "@/lib/session";
 import { calendarReady, connection } from "@/lib/calendar";
 import Cover from "@/components/Cover";
 import Icon from "@/components/Icon";
 import PushToggle from "@/components/PushToggle";
-import InstallSteps from "@/components/InstallSteps";
-import { CalendarCard, HomeEditor, NameForm, RestartSetup } from "@/components/MeForms";
+import { CalendarCard, HomeEditor, InstallSection, NameForm } from "@/components/MeForms";
 import { signOutAction } from "@/app/(auth)/actions";
 
 export const metadata = { title: "Me · Mileage" };
@@ -23,14 +21,6 @@ export default async function Me() {
           <p className="sub" style={{ marginTop: 4 }}>{u.email}{u.role === "admin" ? " · Admin" : ""}</p>
         </div>
       </div>
-
-      {u.role === "admin" && (
-        <Link className="notice" href="/admin/settings" style={{ textDecoration: "none" }}>
-          <span className="ic"><Icon name="gear" /></span>
-          <div style={{ flex: 1 }}><p>Admin settings</p><small>Rate per mile, payroll reminders, who gets emails</small></div>
-          <Icon name="right" size={20} />
-        </Link>
-      )}
 
       <div className="panels">
         <section>
@@ -54,15 +44,11 @@ export default async function Me() {
           <PushToggle />
         </section>
 
-        <section>
-          <h2 id="install">Home Screen</h2>
-          <InstallSteps />
-        </section>
+        <InstallSection />
 
         <section>
           <h2>Account</h2>
           <div className="btns" style={{ marginTop: 0 }}>
-            <RestartSetup />
             <form action={signOutAction}>
               <button className="btn ghost" type="submit"><Icon name="out" /> Sign out</button>
             </form>

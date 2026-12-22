@@ -2,7 +2,9 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, toast } from "@/client/api";
+import { installed } from "@/client/device";
 import AddressSearch from "./AddressSearch";
+import InstallSteps from "./InstallSteps";
 import Icon from "./Icon";
 
 export function NameForm({ name }) {
@@ -154,12 +156,15 @@ export function CalendarCard({ conn, ready, back = "me" }) {
   );
 }
 
-export function RestartSetup() {
-  const router = useRouter();
+// "Add to Home Screen" steps, for as long as this device isn't running the installed app.
+export function InstallSection() {
+  const [show, setShow] = useState(false);
+  useEffect(() => { setShow(!installed()); }, []);
+  if (!show) return null;
   return (
-    <button className="btn dark" type="button" onClick={async () => {
-      await api("/api/me", { setup: { restart: true } }).catch(() => {});
-      router.push("/welcome");
-    }}><Icon name="refresh" /> Run setup again</button>
+    <section>
+      <h2 id="install">Home Screen</h2>
+      <InstallSteps onInstalled={() => setShow(false)} />
+    </section>
   );
 }

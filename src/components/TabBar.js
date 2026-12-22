@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Icon from "./Icon";
@@ -22,6 +23,12 @@ const ADMIN = [
 // Wide screens: the same links become a sidebar, with the logo and the Admin / My trips switch on top.
 export default function TabBar({ admin = false }) {
   const path = usePathname() || "/";
+  // Counts moves between pages since the app opened, so a Back link knows whether there's anywhere to step back to.
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) first.current = false;
+    else window.__mileageMoves = (window.__mileageMoves || 0) + 1;
+  }, [path]);
   const side = path.startsWith("/admin") ? "admin" : "me";
   const tabs = side === "admin" ? ADMIN : ME;
   const at = tabs.findIndex((t) => t.match(path));

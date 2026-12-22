@@ -6,7 +6,7 @@ import { enablePush } from "@/client/push";
 import Icon from "./Icon";
 
 // Notifications for this device. It only asks for permission when someone taps "Turn on".
-export default function PushToggle({ onOn, big = false }) {
+export default function PushToggle({ onOn, big = false, why = "for shoot reminders" }) {
   const [state, setState] = useState("loading");
   const [busy, setBusy] = useState(false);
   const [sub, setSub] = useState(null);
@@ -81,7 +81,7 @@ export default function PushToggle({ onOn, big = false }) {
     install: "On iPhone, notifications work from the Home Screen app. Add Mileage to your Home Screen, open it from there, then turn them on.",
     none: "This browser can't show notifications. Use Safari on iPhone (from the Home Screen) or Chrome on Android.",
     blocked: "Notifications are blocked for Mileage on this device. Allow them in your phone's Settings (Notifications, Mileage), then come back.",
-    off: "Off on this " + (typeof navigator === "undefined" ? "device" : deviceLabel()) + ". Turn them on for shoot reminders.",
+    off: "Off on this " + (typeof navigator === "undefined" ? "device" : deviceLabel()) + ". Turn them on " + why + ".",
     on: "On for this " + (typeof navigator === "undefined" ? "device" : deviceLabel()) + ".",
   }[state];
 

@@ -18,16 +18,23 @@ export function etHour(d = new Date()) {
   return Number(new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", hourCycle: "h23" }).format(d));
 }
 
-export function connectUrl(base, userId, back = "me") {
+// Where "Connect Google Calendar" can be tapped, and so where Google sends people back to.
+export const BACK = { home: "/", me: "/me", welcome: "/welcome" };
+export const backKey = (v) => (Object.hasOwn(BACK, String(v)) ? String(v) : "me");
+
+export function connectUrl(base, userId, back = "me", email = "") {
   const u = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   u.searchParams.set("client_id", CID());
   u.searchParams.set("redirect_uri", base + CB);
   u.searchParams.set("response_type", "code");
   u.searchParams.set("scope", SCOPE);
   u.searchParams.set("access_type", "offline");
-  u.searchParams.set("prompt", "consent select_account");
+  // Work accounts go straight to Google's "Allow" screen. Anyone else picks which Google account first.
+  const work = String(email).toLowerCase().endsWith("@buttonupmedia.com");
+  u.searchParams.set("prompt", work ? "consent" : "consent select_account");
+  if (work) u.searchParams.set("login_hint", email);
   u.searchParams.set("include_granted_scopes", "true");
-  u.searchParams.set("state", seal("calendar", { uid: userId, back: back === "welcome" ? "welcome" : "me" }));
+  u.searchParams.set("state", seal("calendar", { uid: userId, back: backKey(back) }));
   return u.toString();
 }
 
@@ -55,10 +62,13 @@ const idEmail = (idToken) => {
   }
 };
 
+// A connect that went wrong in a way the person can fix. The code picks the words shown on their screen.
+const stopped = (code) => Object.assign(new Error("calendar connect: " + code), { code });
+
 export async function finishConnect(base, code, userId) {
   const d = await tokenCall({ code, redirect_uri: base + CB, grant_type: "authorization_code" });
-  if (!String(d.scope || "").includes("calendar")) throw new Error("Calendar access wasn't allowed. Tick the calendar box on Google's screen.");
-  if (!d.refresh_token) throw new Error("Google didn't hand over a lasting key. Try connecting again.");
+  if (!String(d.scope || "").includes("calendar")) throw stopped("box");
+  if (!d.refresh_token) throw stopped("again");
   const expires = new Date(Date.now() + (Number(d.expires_in) || 3000) * 1000);
   await sql`insert into calendar_connections (user_id, google_email, refresh_token, access_token, access_expires_at, connected_at, last_error)
     values (${userId}, ${idEmail(d.id_token)}, ${encrypt(d.refresh_token)}, ${encrypt(d.access_token)}, ${expires}, now(), null)

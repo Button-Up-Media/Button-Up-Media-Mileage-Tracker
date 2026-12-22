@@ -1,4 +1,3 @@
-import Cover from "./Cover";
 import Icon from "./Icon";
 import { dayLabel, miles, money, rateText } from "@/lib/format";
 
@@ -70,9 +69,4 @@ export default function TripView({ t, colors = {}, who = false, children = null 
       </div>
     </div>
   );
-}
-
-export function TripCover({ t, colors }) {
-  const first = (t.stops || []).find((s) => s.kind === "client");
-  return first ? <Cover name={first.clientName} color={colors[first.clientId]} /> : <Cover icon="pin" />;
 }
