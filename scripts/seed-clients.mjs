@@ -10,9 +10,12 @@
 // isn't found), "near" ([lat, lng]: every pin for it must land within "within" meters of that spot,
 // 2500 unless set) and "repin" (a number: raise it to look the location up again and move a pin that
 // was already loaded, like after a wrong match).
+// A client's logo comes along too, when there's a picture named after its key in db/logos (key.webp, .png or
+// .jpg; a small square). It's put in once per picture, so a logo an admin changes or takes off in the app stays
+// that way, and a new picture here replaces only one that came from here.
 // Only production builds load clients, so a preview build can't add them to the live database.
-import { readFileSync } from "node:fs";
-import { randomBytes } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
+import { createHash, randomBytes } from "node:crypto";
 
 const url = process.env.DATABASE_URL;
 const soft = process.argv.includes("--if-configured");
@@ -45,6 +48,19 @@ async function connect() {
     const sql = neon(url);
     q = (text, params = []) => sql.query(text, params);
   }
+}
+
+// ---------- logos ----------
+const KINDS = { webp: "image/webp", png: "image/png", jpg: "image/jpeg" };
+function shippedLogo(key) {
+  for (const [ext, mime] of Object.entries(KINDS)) {
+    const f = new URL(`../db/logos/${key}.${ext}`, import.meta.url);
+    if (!existsSync(f)) continue;
+    const bytes = readFileSync(f);
+    if (bytes.length > 300000) return null;
+    return { mime, data: bytes.toString("base64"), v: createHash("sha256").update(bytes).digest("hex").slice(0, 12) };
+  }
+  return null;
 }
 
 // ---------- geocoding ----------
@@ -216,8 +232,24 @@ try {
       pins[tag] = l.repin;
     }
   }
+  // Logos: once per picture, for every client row with that name (a client added by hand before the list counts).
+  const logos = { ...(row[0]?.value?.logos || {}) };
+  for (const c of clients) {
+    const pic = /^[a-z0-9-]+$/.test(c.key) ? shippedLogo(c.key) : null;
+    if (!pic || logos[c.key] === pic.v) continue;
+    const rows = await q("select id from clients where id = $1 or lower(name) = lower($2)", [c.key, c.name]);
+    if (!rows.length) continue; // the client isn't in yet; next build
+    let put = 0;
+    for (const { id } of rows) {
+      put += (await q(`insert into client_logos (client_id, mime, data, v, source) values ($1, $2, $3, $4, 'list')
+        on conflict (client_id) do update set mime = excluded.mime, data = excluded.data, v = excluded.v, updated_at = now()
+        where client_logos.source = 'list' returning client_id`, [id, pic.mime, pic.data, pic.v])).length;
+    }
+    logos[c.key] = pic.v;
+    console.log(put ? `Client list: logo for ${c.name} is in.` : `Client list: ${c.name} already has a logo added in the app, left as it is.`);
+  }
   await q(`insert into settings (key, value, updated_by) values ('seeded_clients', $1::jsonb, 'client list')
-    on conflict (key) do update set value = excluded.value, updated_at = now()`, [JSON.stringify({ keys: [...seeded], pins })]);
+    on conflict (key) do update set value = excluded.value, updated_at = now()`, [JSON.stringify({ keys: [...seeded], pins, logos })]);
 } catch (e) {
   console.log("Client list: not loaded this time:", String(e.message || e).slice(0, 200));
   if (!soft) process.exitCode = 1;

@@ -3,7 +3,7 @@ import { requireUser } from "@/lib/session";
 import { nextPayday, recentPayouts, unpaidByPerson } from "@/lib/payroll";
 import { currentRate } from "@/lib/settings";
 import { listTrips } from "@/lib/trips";
-import { clientColors } from "@/lib/clients";
+import { clientLooks } from "@/lib/clients";
 import { sql } from "@/lib/db";
 import { TZ, count, dayLabel, daysBetween, miles, money, rateText, todayIn } from "@/lib/format";
 import Cover from "@/components/Cover";
@@ -16,9 +16,9 @@ export const metadata = { title: "Payroll · Mileage" };
 export default async function AdminHome() {
   await requireUser({ admin: true });
   const today = todayIn(TZ);
-  const [people, payday, rate, recent, payouts, pending, colors] = await Promise.all([
+  const [people, payday, rate, recent, payouts, pending, looks] = await Promise.all([
     unpaidByPerson(), nextPayday(), currentRate(), listTrips({ limit: 8 }), recentPayouts(5),
-    sql`select count(*)::int as n from users where status = 'pending'`, clientColors(),
+    sql`select count(*)::int as n from users where status = 'pending'`, clientLooks(),
   ]);
   const total = people.reduce((a, p) => a + p.amount, 0);
   const totalMiles = people.reduce((a, p) => a + p.miles, 0);
@@ -81,7 +81,7 @@ export default async function AdminHome() {
       <h2>Latest trips <Link href="/admin/trips">All trips</Link></h2>
       {recent.length ? (
         <ul className="list">
-          {recent.map((t, i) => <TripRow key={t.id} t={t} i={i} who colors={colors} today={today} href={`/admin/trips/${t.id}`} />)}
+          {recent.map((t, i) => <TripRow key={t.id} t={t} i={i} who looks={looks} today={today} href={`/admin/trips/${t.id}`} />)}
         </ul>
       ) : (
         <p className="empty">No trips logged yet.</p>

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/session";
 import { listTrips } from "@/lib/trips";
-import { clientColors, listClients } from "@/lib/clients";
+import { clientLooks, listClients } from "@/lib/clients";
 import { sql } from "@/lib/db";
 import { TZ, count, miles, money, todayIn } from "@/lib/format";
 import TripRow from "@/components/TripRow";
@@ -17,11 +17,11 @@ export default async function AdminTrips({ searchParams }) {
   const user = sp?.user ? String(sp.user) : null;
   const client = sp?.client ? String(sp.client) : null;
   const status = sp?.show === "owed" ? "submitted" : sp?.show === "paid" ? "paid" : null;
-  const [trips, people, clients, colors] = await Promise.all([
+  const [trips, people, clients, looks] = await Promise.all([
     listTrips({ userId: user, clientId: client, status, limit: 200 }),
     sql`select id, name, email from users where status <> 'pending' order by lower(name)`,
     listClients({ all: true }),
-    clientColors(),
+    clientLooks(),
   ]);
   const today = todayIn(TZ);
   const q = (show) => {
@@ -55,7 +55,7 @@ export default async function AdminTrips({ searchParams }) {
         <section key={g.m}>
           <p className="group" style={{ display: "flex", justifyContent: "space-between" }}><span>{g.m}</span><span>{miles(g.miles)} · {money(g.amount)}</span></p>
           <ul className="list wide">
-            {g.list.map((t) => <TripRow key={t.id} t={t} i={i++} who colors={colors} today={today} href={`/admin/trips/${t.id}`} />)}
+            {g.list.map((t) => <TripRow key={t.id} t={t} i={i++} who looks={looks} today={today} href={`/admin/trips/${t.id}`} />)}
           </ul>
         </section>
       ))}

@@ -3,8 +3,9 @@ import { route } from "@/lib/api";
 import { sql } from "@/lib/db";
 import { newId } from "@/lib/secure";
 import { cleanClient } from "@/lib/clientInput";
+import { readLogo, removeLogo, saveLogo } from "@/lib/logos";
 
-// Save the whole client: name, colour, notes and its locations. Locations left out are retired (old trips keep
+// Save the whole client: name, colour, notes, logo (left alone unless a new one or "none" is sent) and its locations. Locations left out are retired (old trips keep
 // their copy of the address), changed addresses become new locations.
 export const PATCH = route(async ({ body, params }) => {
   const found = await sql`select id from clients where id = ${params.id}`;
@@ -14,6 +15,7 @@ export const PATCH = route(async ({ body, params }) => {
     return json({ ok: true });
   }
   const c = cleanClient(body);
+  const logo = typeof body.logo === "string" ? readLogo(body.logo) : null;
   await sql`update clients set name = ${c.name}, color = ${c.color}, notes = ${c.notes}, active = true, updated_at = now() where id = ${params.id}`;
   const keep = [];
   for (const l of c.locations) {
@@ -29,5 +31,7 @@ export const PATCH = route(async ({ body, params }) => {
     keep.push(id);
   }
   await sql`update client_locations set active = false where client_id = ${params.id} and not (id = any(${keep}::text[]))`;
+  if (logo) await saveLogo(params.id, logo);
+  else if (body.logo === null) await removeLogo(params.id);
   return json({ ok: true });
-}, { admin: true });
+}, { admin: true, maxBytes: 460000 }); // room for the logo

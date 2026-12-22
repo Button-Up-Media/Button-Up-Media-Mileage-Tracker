@@ -1,10 +1,12 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api, toast } from "@/client/api";
 import { installed, isIOS, pushSupported, swRegistration } from "@/client/device";
 import { enablePush } from "@/client/push";
 import Icon from "./Icon";
+import Cover from "./Cover";
 import Sheet from "./Sheet";
 import InstallSteps from "./InstallSteps";
 
@@ -91,13 +93,41 @@ export function SetupNudges({ calendar = false }) {
   );
 }
 
-// "Skip" for a shoot that didn't involve driving.
-export function DismissShoot({ eventId }) {
-  const router = useRouter();
+// A shoot that's waiting to be logged, with its two answers as real buttons: log the drive, or say there wasn't one.
+// "No drive" can be taken back until the page is left.
+export function ShootCard({ id, title, when, name, color, logo, i = 0 }) {
+  const [skipped, setSkipped] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const href = `/log?event=${encodeURIComponent(id)}`;
+  async function answer(undo) {
+    setBusy(true);
+    try {
+      await api("/api/calendar/dismiss", { eventId: id, undo });
+      setSkipped(!undo);
+    } catch (e) {
+      toast(e.message, { bad: true });
+    } finally {
+      setBusy(false);
+    }
+  }
+  const art = (
+    <>
+      <Cover lg name={name} color={color} logo={logo} />
+      <span className="t">{title}</span>
+      <span className="s">{skipped ? "No drive. It won't remind you." : when}</span>
+    </>
+  );
   return (
-    <button className="link small" type="button" onClick={async () => {
-      await api("/api/calendar/dismiss", { eventId }).catch(() => {});
-      router.refresh();
-    }}>No drive</button>
+    <div className={"shoot rise" + (skipped ? " skipped" : "")} style={{ "--i": i }}>
+      {skipped ? <div className="top">{art}</div> : <Link className="top" href={href}>{art}</Link>}
+      {skipped ? (
+        <div className="acts"><button className={"btn xs dark" + (busy ? " busy" : "")} type="button" onClick={() => answer(true)}>Undo</button></div>
+      ) : (
+        <div className="acts">
+          <Link className="btn xs" href={href}>Log drive</Link>
+          <button className={"btn xs dark" + (busy ? " busy" : "")} type="button" onClick={() => answer(false)}>No drive</button>
+        </div>
+      )}
+    </div>
   );
 }

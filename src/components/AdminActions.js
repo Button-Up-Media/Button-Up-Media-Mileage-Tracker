@@ -1,7 +1,8 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, toast } from "@/client/api";
+import { squareLogo } from "@/client/logo";
 import { COLORS, money, rateText } from "@/lib/format";
 import AddressSearch from "./AddressSearch";
 import Cover from "./Cover";
@@ -10,11 +11,15 @@ import Icon from "./Icon";
 function useAction() {
   const router = useRouter();
   const [busy, setBusy] = useState("");
-  const run = async (key, fn, ok) => {
+  // "leave" is where to go once it worked ({ to, replace }); without it the page just reloads its numbers.
+  // Leaving goes first and refreshes second: the next page may have been loaded ahead of time, before this change,
+  // and a refresh started before a move is dropped by the router.
+  const run = async (key, fn, ok, leave) => {
     setBusy(key);
     try {
       const r = await fn();
       if (ok) toast(typeof ok === "function" ? ok(r) : ok);
+      if (leave) router[leave.replace ? "replace" : "push"](leave.to);
       router.refresh();
       return r;
     } catch (e) {
@@ -108,8 +113,7 @@ export function TripEditor({ t }) {
         <button className={"btn danger" + (busy === "del" ? " busy" : "")} type="button"
           onClick={async () => {
             if (!confirm("Delete this trip for good?")) return;
-            const r = await run("del", () => api(`/api/trips/${t.id}`, {}, "DELETE"), "Trip deleted");
-            if (r) router.replace("/admin/trips");
+            await run("del", () => api(`/api/trips/${t.id}`, {}, "DELETE"), "Trip deleted", { to: "/admin/trips", replace: true });
           }}><Icon name="trash" /> Delete</button>
       </div>
     </div>
@@ -123,6 +127,10 @@ export function ClientForm({ client }) {
   const [name, setName] = useState(client?.name || "");
   const [color, setColor] = useState(client?.color || "sun");
   const [notes, setNotes] = useState(client?.notes || "");
+  // The logo on screen, and what to send: nothing (leave it), a new picture, or null (take it off).
+  const [logo, setLogo] = useState(client?.logo || null);
+  const [logoSend, setLogoSend] = useState(undefined);
+  const pickLogo = useRef(null);
   const [locs, setLocs] = useState(() => (client?.locations?.length
     ? client.locations.map((l) => ({ key: l.id, id: l.id, label: l.label, address: l.address, place: null }))
     : [{ key: "n0", id: null, label: "", address: "", place: null }]));
@@ -131,22 +139,41 @@ export function ClientForm({ client }) {
 
   async function save() {
     const body = {
-      name, color, notes,
+      name, color, notes, logo: logoSend,
       locations: locs.filter((l) => l.place || l.address).map((l) => (l.place ? { id: l.id, label: l.label, place: l.place } : { id: l.id, label: l.label })),
     };
-    const r = await run("save", () => (client ? api(`/api/admin/clients/${client.id}`, body, "PATCH") : api("/api/admin/clients", body)), client ? "Client saved" : "Client added");
-    if (r) router.push("/admin/clients");
+    await run("save", () => (client ? api(`/api/admin/clients/${client.id}`, body, "PATCH") : api("/api/admin/clients", body)), client ? "Client saved" : "Client added", { to: "/admin/clients" });
   }
 
   return (
     <div>
       <div style={{ display: "flex", gap: 14, alignItems: "center", margin: "0 0 18px" }}>
-        <div style={{ width: 96, flex: "none" }}><Cover lg name={name || "?"} color={color} /></div>
-        <div className="swatches" role="group" aria-label="Colour">
-          {COLORS.map((c) => (
-            <button key={c} type="button" className={"c-" + c} aria-pressed={color === c} aria-label={c} onClick={() => setColor(c)} />
-          ))}
+        <div style={{ width: 96, flex: "none" }}><Cover lg name={name || "?"} color={color} logo={logo} /></div>
+        <div className="logopick">
+          <input ref={pickLogo} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/*" hidden
+            onChange={async (e) => {
+              const f = e.target.files?.[0];
+              e.target.value = "";
+              if (!f) return;
+              try {
+                const pic = await squareLogo(f);
+                setLogo(pic);
+                setLogoSend(pic);
+              } catch (err) {
+                toast(err.message, { bad: true });
+              }
+            }} />
+          <div className="btns">
+            <button className="btn sm dark" type="button" onClick={() => pickLogo.current?.click()}><Icon name="plus" size={18} /> {logo ? "Change logo" : "Add logo"}</button>
+            {logo && <button className="btn sm ghost" type="button" onClick={() => { setLogo(null); setLogoSend(null); }}>Remove</button>}
+          </div>
+          <p className="small mute">{logo ? "This shows wherever the client does." : "A square logo works best. Without one, the tile shows the initials on the colour below."}</p>
         </div>
+      </div>
+      <div className="swatches" role="group" aria-label={logo ? "Colour (used on the trip route)" : "Colour"} style={{ margin: "0 0 18px" }}>
+        {COLORS.map((c) => (
+          <button key={c} type="button" className={"c-" + c} aria-pressed={color === c} aria-label={c} onClick={() => setColor(c)} />
+        ))}
       </div>
       <label className="field"><span>Client name</span>
         <input className="input" value={name} maxLength={80} placeholder="Brewing Buddha" onChange={(e) => setName(e.target.value)} autoFocus={!client} />
@@ -192,8 +219,7 @@ export function ClientForm({ client }) {
         {client && (
           <button className={"btn ghost" + (busy === "arch" ? " busy" : "")} type="button"
             onClick={async () => {
-              const r = await run("arch", () => api(`/api/admin/clients/${client.id}`, { active: !client.active }, "PATCH"), client.active ? "Client archived" : "Client is back");
-              if (r) router.push("/admin/clients");
+              await run("arch", () => api(`/api/admin/clients/${client.id}`, { active: !client.active }, "PATCH"), client.active ? "Client archived" : "Client is back", { to: "/admin/clients" });
             }}>{client.active ? "Archive" : "Bring back"}</button>
         )}
       </div>

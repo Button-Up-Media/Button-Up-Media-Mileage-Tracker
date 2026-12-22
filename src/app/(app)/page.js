@@ -3,12 +3,12 @@ import { requireUser } from "@/lib/session";
 import { listTrips, totalsFor } from "@/lib/trips";
 import { calendarReady, connection, etHour, shootsFor } from "@/lib/calendar";
 import { nextPayday } from "@/lib/payroll";
-import { clientColors } from "@/lib/clients";
-import { TZ, dayLabel, firstName, greeting, miles, money, relDay, todayIn } from "@/lib/format";
+import { clientLooks } from "@/lib/clients";
+import { TZ, dayLabel, firstName, greeting, logoUrl, miles, money, relDay, todayIn } from "@/lib/format";
 import Icon from "@/components/Icon";
 import Cover from "@/components/Cover";
 import TripRow from "@/components/TripRow";
-import { CalendarSync, DismissShoot, SetupNudges } from "@/components/HomeHelpers";
+import { CalendarSync, SetupNudges, ShootCard } from "@/components/HomeHelpers";
 
 export const metadata = { title: "Mileage" };
 
@@ -17,8 +17,8 @@ const clock = (iso) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeri
 export default async function Home() {
   const u = await requireUser();
   const today = todayIn(TZ);
-  const [totals, recent, shoots, cal, payday, colors] = await Promise.all([
-    totalsFor(u.id), listTrips({ userId: u.id, limit: 6 }), shootsFor(u.id), connection(u.id), nextPayday(), clientColors(),
+  const [totals, recent, shoots, cal, payday, looks] = await Promise.all([
+    totalsFor(u.id), listTrips({ userId: u.id, limit: 6 }), shootsFor(u.id), connection(u.id), nextPayday(), clientLooks(),
   ]);
   const toLog = shoots.filter((s) => s.day <= today);
   const coming = shoots.filter((s) => s.day > today);
@@ -42,13 +42,9 @@ export default async function Home() {
           <h2>Shoots to log <span>{toLog.length}</span></h2>
           <div className="scroller">
             {toLog.map((s, i) => (
-              <div key={s.event_id} className="shoot rise" style={{ "--i": i }}>
-                <Link href={`/log?event=${encodeURIComponent(s.event_id)}`} style={{ textDecoration: "none", display: "grid", gap: 8 }}>
-                  <Cover lg name={s.client_name || s.title} color={s.client_color || "sun"} />
-                  <span className="t">{s.title}</span>
-                </Link>
-                <span className="s">{relDay(s.day, today)}{s.starts_at && !s.all_day ? " · " + clock(s.starts_at) : ""} · <DismissShoot eventId={s.event_id} /></span>
-              </div>
+              <ShootCard key={s.event_id} i={i} id={s.event_id} title={s.title}
+                when={relDay(s.day, today) + (s.starts_at && !s.all_day ? " · " + clock(s.starts_at) : "")}
+                name={s.client_name || s.title} color={s.client_color || "sun"} logo={logoUrl(s.client_id, s.client_logo_v)} />
             ))}
           </div>
         </>
@@ -74,7 +70,7 @@ export default async function Home() {
       <h2>Recent trips {recent.length > 0 && <Link href="/trips">See all</Link>}</h2>
       {recent.length ? (
         <ul className="list">
-          {recent.map((t, i) => <TripRow key={t.id} t={t} i={i} colors={colors} today={today} href={`/trips/${t.id}`} />)}
+          {recent.map((t, i) => <TripRow key={t.id} t={t} i={i} looks={looks} today={today} href={`/trips/${t.id}`} />)}
         </ul>
       ) : (
         <p className="empty">No trips yet. Your first one takes about 20 seconds.</p>
@@ -86,7 +82,7 @@ export default async function Home() {
           <ul className="list">
             {coming.slice(0, 4).map((s, i) => (
               <li key={s.event_id} className="row rise" style={{ "--i": i }}>
-                <Cover name={s.client_name || s.title} color={s.client_color || "sun"} />
+                <Cover name={s.client_name || s.title} color={s.client_color || "sun"} logo={logoUrl(s.client_id, s.client_logo_v)} />
                 <div><p className="t">{s.title}</p><p className="s">{relDay(s.day, today)}{s.starts_at && !s.all_day ? " · " + clock(s.starts_at) : ""}</p></div>
                 <span />
               </li>

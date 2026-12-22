@@ -2,7 +2,7 @@ import Icon from "./Icon";
 import { dayLabel, miles, money, rateText } from "@/lib/format";
 
 // A trip, read-only: the big numbers, then the route stop by stop with the miles for each leg.
-export default function TripView({ t, colors = {}, who = false, children = null }) {
+export default function TripView({ t, looks = {}, who = false, children = null }) {
   const start = t.start_point || {};
   const startTitle = start.kind === "client" ? start.clientName : start.label || "Start";
   return (
@@ -38,7 +38,7 @@ export default function TripView({ t, colors = {}, who = false, children = null 
         </li>
         {(t.stops || []).map((s, i) => (
           <li key={i} className={"stop " + s.kind} style={{ animationDelay: `${Math.min(i + 1, 8) * 45}ms` }}>
-            <span className={"dot" + (s.kind === "client" ? " c-" + (colors[s.clientId] || "sun") : "")}>{s.kind === "client" ? i + 1 : <Icon name="pin" />}</span>
+            <span className={"dot" + (s.kind === "client" ? " c-" + (looks[s.clientId]?.color || "sun") : "")}>{s.kind === "client" ? i + 1 : <Icon name="pin" />}</span>
             <div className="body">
               <b>{s.kind === "client" ? s.clientName : s.label}</b>
               <small>{[s.kind === "client" ? s.label : "", s.address].filter(Boolean).join(" · ")}</small>

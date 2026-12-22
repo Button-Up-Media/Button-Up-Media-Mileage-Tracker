@@ -46,7 +46,7 @@ export default function TripBuilder({ clients, home, rate, today, recent, prefil
     if (p.kind === "client") {
       const l = locById.get(p.locationId);
       if (!l) return { title: "Location removed", sub: "Pick it again", cover: { icon: "pin" } };
-      return { title: l.client.name, sub: [l.label, l.address].filter(Boolean).join(" · "), cover: { name: l.client.name, color: l.client.color } };
+      return { title: l.client.name, sub: [l.label, l.address].filter(Boolean).join(" · "), cover: { name: l.client.name, color: l.client.color, logo: l.client.logo } };
     }
     return { title: p.label || p.place?.name || "Custom place", sub: p.place?.address || "", cover: { icon: "pin" } };
   }
@@ -306,7 +306,7 @@ function PlaceSheet({ sheet, setSheet, clients, home, recent, homeReady, trip, o
           {(c?.locations || []).map((l, i) => (
             <li key={l.id} className="rise" style={{ "--i": i }}>
               <button className="row" type="button" onClick={() => onPick({ kind: "client", clientId: c.id, locationId: l.id, purpose: "" })}>
-                <Cover name={c.name} color={c.color} />
+                <Cover name={c.name} color={c.color} logo={c.logo} />
                 <div><p className="t">{l.label || l.address.split(",")[0]}</p><p className="s">{l.address}</p></div>
                 <Icon name="right" size={20} />
               </button>
@@ -325,7 +325,7 @@ function PlaceSheet({ sheet, setSheet, clients, home, recent, homeReady, trip, o
     return (
       <Sheet title={`Stop ${sheet.index + 1}`} onClose={close}>
         <div className="row" style={{ margin: "0 0 12px" }}>
-          {d.cover.icon ? <Cover icon={d.cover.icon} /> : <Cover name={d.cover.name} color={d.cover.color} />}
+          {d.cover.icon ? <Cover icon={d.cover.icon} /> : <Cover name={d.cover.name} color={d.cover.color} logo={d.cover.logo} />}
           <div><p className="t">{d.title}</p><p className="s">{d.sub}</p></div>
           <span />
         </div>
@@ -379,7 +379,7 @@ function PlaceSheet({ sheet, setSheet, clients, home, recent, homeReady, trip, o
             <div className="grid">
               {shown.map((c, i) => (
                 <button key={c.id} className="gcard rise" style={{ "--i": i }} type="button" onClick={() => pickClient(c)}>
-                  <Cover lg name={c.name} color={c.color} />
+                  <Cover lg name={c.name} color={c.color} logo={c.logo} />
                   <b>{c.name}</b>
                   <small>{c.locations.length} location{c.locations.length === 1 ? "" : "s"}</small>
                 </button>

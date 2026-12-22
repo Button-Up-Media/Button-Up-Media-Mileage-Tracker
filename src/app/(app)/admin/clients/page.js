@@ -22,7 +22,7 @@ export default async function Clients() {
         <div className="grid" style={{ marginTop: 18 }}>
           {active.map((c, i) => (
             <Link key={c.id} href={`/admin/clients/${c.id}`} className="gcard rise" style={{ "--i": i, textDecoration: "none" }}>
-              <Cover lg name={c.name} color={c.color} />
+              <Cover lg name={c.name} color={c.color} logo={c.logo} />
               <b>{c.name}</b>
               <small>{c.locations.length} location{c.locations.length === 1 ? "" : "s"} · {trips[c.id] || 0} trip{trips[c.id] === 1 ? "" : "s"}</small>
             </Link>
@@ -39,7 +39,7 @@ export default async function Clients() {
               {archived.map((c) => (
                 <li key={c.id}>
                   <Link className="row" href={`/admin/clients/${c.id}`}>
-                    <Cover name={c.name} color={c.color} />
+                    <Cover name={c.name} color={c.color} logo={c.logo} />
                     <div><p className="t">{c.name}</p><p className="s">{trips[c.id] || 0} trip{trips[c.id] === 1 ? "" : "s"}</p></div>
                     <Icon name="right" size={20} />
                   </Link>

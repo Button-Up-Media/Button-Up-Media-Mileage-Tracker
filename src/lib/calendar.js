@@ -164,8 +164,8 @@ export async function syncCalendar(userId) {
 export async function shootsFor(userId) {
   const today = todayIn(TZ);
   return sql`select e.event_id, e.title, e.day::text as day, e.starts_at, e.ends_at, e.all_day, e.client_id, e.location_id,
-      c.name as client_name, c.color as client_color
-    from calendar_events e left join clients c on c.id = e.client_id
+      c.name as client_name, c.color as client_color, g.v as client_logo_v
+    from calendar_events e left join clients c on c.id = e.client_id left join client_logos g on g.client_id = c.id
     where e.user_id = ${userId} and e.trip_id is null and not e.dismissed and e.day between ${addDays(today, -7)} and ${addDays(today, 7)}
     order by e.day, e.starts_at nulls first limit 12`;
 }

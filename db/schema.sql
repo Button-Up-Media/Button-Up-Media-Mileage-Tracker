@@ -183,3 +183,14 @@ create table if not exists distance_cache (
   source text not null,
   created_at timestamptz not null default now()
 );
+
+-- A client's logo: one small square picture. Lists only carry its fingerprint (v), which goes in the picture's
+-- address, so each phone downloads a logo once and keeps it.
+create table if not exists client_logos (
+  client_id text primary key references clients(id) on delete cascade,
+  mime text not null,
+  data text not null,                          -- the picture, base64
+  v text not null,
+  source text not null default 'admin',        -- 'admin': added in the app. 'list': came with the client list.
+  updated_at timestamptz not null default now()
+);

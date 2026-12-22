@@ -70,6 +70,10 @@ export function firstName(name) {
 export const COLORS = ["sun", "lime", "pink", "violet", "cobalt", "tomato", "mint", "sky"];
 export const safeColor = (c) => (COLORS.includes(c) ? c : "sun");
 
+// Where a client's logo is. Its fingerprint is part of the address, so a phone can keep the picture for good and
+// still pick up a new one straight away.
+export const logoUrl = (id, v) => (id && v ? `/api/logo/${encodeURIComponent(id)}?v=${encodeURIComponent(v)}` : null);
+
 // The places on a trip, in order, as one line: "Brewing Buddha → Kyu Ramen"
 export function routeTitle(stops) {
   const names = (stops || []).map((s) => (s.kind === "client" ? s.clientName : s.label || "Custom stop"));

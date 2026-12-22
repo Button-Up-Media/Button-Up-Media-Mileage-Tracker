@@ -3,7 +3,7 @@ import { fail, readJson, rejectCrossSite } from "./http.js";
 import { apiUser } from "./session.js";
 import { UserError } from "./trips.js";
 
-export function route(fn, { admin = false } = {}) {
+export function route(fn, { admin = false, maxBytes } = {}) {
   return async (req, ctx) => {
     const bad = rejectCrossSite(req);
     if (bad) return bad;
@@ -11,7 +11,7 @@ export function route(fn, { admin = false } = {}) {
     if (err) return err;
     let body;
     try {
-      body = await readJson(req);
+      body = await readJson(req, maxBytes);
     } catch {
       return fail("Bad request");
     }

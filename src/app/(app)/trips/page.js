@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/session";
 import { listTrips, totalsFor } from "@/lib/trips";
-import { clientColors } from "@/lib/clients";
+import { clientLooks } from "@/lib/clients";
 import { TZ, miles, money, todayIn } from "@/lib/format";
 import TripRow from "@/components/TripRow";
 
@@ -13,7 +13,7 @@ export default async function Trips({ searchParams }) {
   const u = await requireUser();
   const sp = await searchParams;
   const status = sp?.show === "owed" ? "submitted" : sp?.show === "paid" ? "paid" : null;
-  const [trips, totals, colors] = await Promise.all([listTrips({ userId: u.id, status, limit: 200 }), totalsFor(u.id), clientColors()]);
+  const [trips, totals, looks] = await Promise.all([listTrips({ userId: u.id, status, limit: 200 }), totalsFor(u.id), clientLooks()]);
   const today = todayIn(TZ);
   const groups = [];
   for (const t of trips) {
@@ -25,20 +25,22 @@ export default async function Trips({ searchParams }) {
   return (
     <div className="page">
       <div className="head"><h1>Trips</h1><p className="sub">{totals.all_trips} logged · {money(totals.unpaid_amount)} owed for {miles(totals.unpaid_miles)}</p></div>
+      {/* Only a way to look at the list. Nobody but an admin can change whether a trip is paid. */}
       <nav className="seg" aria-label="Show">
-        <Link href="/trips" aria-current={!status ? "page" : undefined}>All</Link>
-        <Link href="/trips?show=owed" aria-current={status === "submitted" ? "page" : undefined}>Owed</Link>
+        <span className="lbl">Show</span>
+        <Link href="/trips" aria-current={!status ? "page" : undefined}>All trips</Link>
+        <Link href="/trips?show=owed" aria-current={status === "submitted" ? "page" : undefined}>Not paid yet</Link>
         <Link href="/trips?show=paid" aria-current={status === "paid" ? "page" : undefined}>Paid</Link>
       </nav>
       {groups.map((g) => (
         <section key={g.m}>
           <p className="group">{g.m}</p>
           <ul className="list wide">
-            {g.list.map((t) => <TripRow key={t.id} t={t} i={i++} colors={colors} today={today} href={`/trips/${t.id}`} />)}
+            {g.list.map((t) => <TripRow key={t.id} t={t} i={i++} looks={looks} today={today} href={`/trips/${t.id}`} />)}
           </ul>
         </section>
       ))}
-      {!trips.length && <p className="empty">{status ? "Nothing here." : "No trips yet."} <Link href="/log">Log one</Link></p>}
+      {!trips.length && <p className="empty">{status === "paid" ? "Nothing has been paid out yet." : status ? "You're all paid up." : "No trips yet."} <Link href="/log">Log one</Link></p>}
     </div>
   );
 }
