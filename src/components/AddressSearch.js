@@ -26,7 +26,7 @@ export default function AddressSearch({ value, onPick, placeholder = "Search an 
         const d = await api("/api/places/suggest", { q: text, session: session.current, near });
         if (n !== seq.current) return;
         setItems(d.items || []);
-        setNote(d.error || (d.items?.length ? "" : "Nothing found. Try the street address."));
+        setNote(d.error || (d.items?.length ? d.hint || "" : "Nothing found. Try the full street address with the ZIP code."));
       } catch (e) {
         if (n === seq.current) setNote(e.message);
       } finally {
@@ -83,7 +83,7 @@ export default function AddressSearch({ value, onPick, placeholder = "Search an 
           ))}
         </ul>
       )}
-      {note && !items.length && <p className="ac-note">{note}</p>}
+      {note && <p className="ac-note">{note}</p>}
       {busy && !items.length && !note && <p className="ac-note">Searching…</p>}
     </div>
   );

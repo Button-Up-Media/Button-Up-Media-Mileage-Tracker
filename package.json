@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "vercel-build": "node scripts/migrate.mjs --if-configured && node scripts/seed-clients.mjs --if-configured && next build",
+    "vercel-build": "node scripts/migrate.mjs --if-configured && node scripts/seed-clients.mjs --if-configured && node scripts/set-home.mjs --if-configured && next build",
     "start": "next start",
     "db:migrate": "node --env-file=.env.local scripts/migrate.mjs",
     "icons": "node scripts/make-icons.mjs"

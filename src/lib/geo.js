@@ -1,6 +1,7 @@
 // Addresses and road distances.
 // With GOOGLE_MAPS_API_KEY: Google Places for the address search, Google Routes for driving miles.
-// Without it: Photon (OpenStreetMap) for the address search and the public OSRM router for miles.
+// Without it: Photon (OpenStreetMap) for the address search and the public OSRM router for miles. Street numbers
+// OpenStreetMap doesn't have (common on rural roads) come from the US Census address ranges.
 // If every service is down, a straight-line estimate (x1.25 for roads) keeps the form working, marked "estimate".
 // Every address the browser picks comes back signed, so the server knows the coordinates are ours, not typed in.
 import { sql } from "./db.js";
@@ -23,8 +24,8 @@ export function checkPlace(p) {
 }
 const signed = (p) => ({ ...p, lat: r6(p.lat), lng: r6(p.lng), sig: signPlace({ ...p, lat: r6(p.lat), lng: r6(p.lng) }) });
 
-async function getJson(url, init = {}) {
-  const res = await fetch(url, { ...init, signal: AbortSignal.timeout(7000), cache: "no-store" });
+async function getJson(url, init = {}, ms = 7000) {
+  const res = await fetch(url, { ...init, signal: AbortSignal.timeout(ms), cache: "no-store" });
   if (!res.ok) throw new Error(`${new URL(url).host} ${res.status}`);
   return res.json();
 }
@@ -52,14 +53,32 @@ export async function suggest(q, { session = "", near = null } = {}) {
         secondary: p.structuredFormat?.secondaryText?.text || "",
       }));
   }
+  const number = streetNumber(q);
+  let found = { items: [], houses: [] }, down = null;
+  try {
+    found = await photon(q, near);
+  } catch (e) {
+    if (!number) throw e;
+    down = e;
+  }
+  if (!number || found.houses.some((h) => h.number === number && onStreet(q, h.street))) return found.items;
+  const exact = await byStreetNumber(q);
+  if (!exact.length && down) throw down;
+  const far = (a, b) => haversine(a.place, b.place) > 60;
+  return [...exact, ...found.items.filter((it) => exact.every((x) => far(x, it)))].slice(0, 6);
+}
+
+async function photon(q, near) {
   const u = new URL("https://photon.komoot.io/api/");
   u.searchParams.set("q", q);
   u.searchParams.set("limit", "6");
   u.searchParams.set("lang", "en");
   if (okPoint(near)) { u.searchParams.set("lat", near.lat); u.searchParams.set("lon", near.lng); }
   const d = await getJson(u, { headers: { "User-Agent": UA } });
-  return (d.features || []).slice(0, 6).map((f) => {
+  const houses = [];
+  const items = (d.features || []).slice(0, 6).map((f) => {
     const p = f.properties || {};
+    if (p.housenumber) houses.push({ number: String(p.housenumber).toLowerCase(), street: p.street || p.name || "" });
     const street = [p.housenumber, p.street].filter(Boolean).join(" ");
     const main = p.name && p.name !== street ? p.name : street || p.name || p.city || "";
     const area = [p.city || p.county, p.state, p.postcode].filter(Boolean).join(", ");
@@ -68,6 +87,81 @@ export async function suggest(q, { session = "", near = null } = {}) {
     const address = [street || p.name, area].filter(Boolean).join(", ");
     return { id: "osm:" + lat + "," + lng, main, secondary, place: signed({ name: p.name || street, address, lat, lng, placeId: null }) };
   }).filter((s) => okPoint(s.place));
+  return { items, houses };
+}
+
+// ---------- street numbers OpenStreetMap doesn't have ----------
+// The Census places a number along its block from the range on that block, so the spot is close, not rooftop-exact.
+
+const STATE = "FL"; // where the team drives: an address typed without a city or ZIP is tried here
+const STREET_WORD = /^(st|street|ave?|avenue|rd|road|dr|drive|ln|lane|ct|court|pl|place|blvd|boulevard|terr?|terrace|way|hwy|highway|cir|circle|trl|trail|pkwy|parkway|path|loop|run|row|sq|square)\.?$/i;
+const STAYS_UPPER = new Set(["N", "S", "E", "W", "NE", "NW", "SE", "SW", "US"]);
+const ZIP = /^\d{5}(-\d{4})?$/;
+const words = (q) => String(q || "").replace(/,/g, " ").split(/\s+/).filter(Boolean);
+const tidy = (s) => String(s || "").trim().split(/\s+/)
+  .map((w) => (STAYS_UPPER.has(w) ? w : /^\d/.test(w) ? w.toLowerCase() : w.charAt(0) + w.slice(1).toLowerCase())).join(" ");
+
+// "1200 farm rd ..." -> "1200". Empty unless the text starts with a number and names a street after it.
+export function streetNumber(q) {
+  const w = words(q);
+  return w.length >= 3 && /^\d{1,6}[a-z]?$/i.test(w[0]) ? w[0].toLowerCase() : "";
+}
+const hasZip = (q) => words(q).slice(1).some((w) => ZIP.test(w));
+
+// Is a result with the right number also on the street that was typed? (Its "12th" must be there, or the street's name.)
+const COMPASS = /^(n|s|e|w|ne|nw|se|sw|north|south|east|west|northeast|northwest|southeast|southwest)$/i;
+const plainWords = (t) => words(t).map((w) => w.toLowerCase().replace(/^(\d+)(st|nd|rd|th)$/, "$1"));
+function onStreet(q, street) {
+  const typed = plainWords(q).slice(1).filter((w) => !ZIP.test(w));
+  const key = typed.find((w) => /^\d+$/.test(w)) || typed.find((w) => w.length > 2 && !STREET_WORD.test(w) && !COMPASS.test(w));
+  if (!key) return true;
+  const there = plainWords(street);
+  return /^\d+$/.test(key) ? there.includes(key) : there.some((w) => w.startsWith(key));
+}
+
+// A line under the list when someone typed a street number and nothing shown has it.
+export function searchHint(q, items) {
+  const n = streetNumber(q);
+  if (!n || hasZip(q)) return "";
+  const shown = (it) => (" " + it.main + " " + it.secondary + " ").toLowerCase().replace(/,/g, " ").includes(" " + n + " ");
+  return items.some(shown) ? "" : "Don't see the street number? Add the ZIP code.";
+}
+
+async function census(text) {
+  const u = new URL("https://geocoding.geo.census.gov/geocoder/locations/onelineaddress");
+  u.searchParams.set("address", text);
+  u.searchParams.set("benchmark", "Public_AR_Current");
+  u.searchParams.set("format", "json");
+  const d = await getJson(u, { headers: { "User-Agent": UA } }, 4000);
+  return (d.result?.addressMatches || []).slice(0, 4).map((m) => {
+    const [street, city, state, zip] = String(m.matchedAddress || "").split(",").map((x) => x.trim());
+    const main = tidy(street);
+    const secondary = [tidy(city), [state, zip].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+    const lat = m.coordinates?.y, lng = m.coordinates?.x;
+    return { id: "us:" + lat + "," + lng, main, secondary, place: signed({ name: main, address: [main, secondary].filter(Boolean).join(", "), lat, lng, placeId: null }) };
+  }).filter((s) => s.main && okPoint(s.place));
+}
+
+// As typed first. Without a ZIP, then with the state added, and once more without whatever follows the street name,
+// because the town people use for a rural address is often not the one the post office does.
+async function byStreetNumber(q) {
+  const rounds = [[q]];
+  if (!hasZip(q)) {
+    const w = words(q);
+    const end = w.findLastIndex((x, i) => i > 1 && STREET_WORD.test(x));
+    const more = [`${q}, ${STATE}`];
+    if (end > 1 && end < w.length - 1) more.push(`${w.slice(0, end + 1).join(" ")}, ${STATE}`);
+    rounds.push(more);
+  }
+  for (const round of rounds) {
+    const got = await Promise.all(round.map((t) => census(t).catch((e) => {
+      console.error("suggest: census", String(e.message || e).slice(0, 120));
+      return [];
+    })));
+    const hit = got.find((g) => g.length);
+    if (hit) return hit;
+  }
+  return [];
 }
 
 export async function placeDetails(id, { session = "" } = {}) {
