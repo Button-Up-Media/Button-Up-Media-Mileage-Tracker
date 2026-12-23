@@ -39,6 +39,17 @@
       "notes": "Riviera by Fabio Viviani, inside Hotel Maren.",
       "locations": [{ "label": "Hotel Maren", "address": "525 S Fort Lauderdale Beach Blvd, Fort Lauderdale, FL 33316",
         "lookup": ["550 Seabreeze Blvd, Fort Lauderdale, FL 33316", "Hotel Maren, Fort Lauderdale, FL", "525 S Ft Lauderdale Beach Blvd, Fort Lauderdale, FL 33316"],
-        "near": [26.1158, -80.1050], "within": 500, "repin": 1 }] }
+        "near": [26.1158, -80.1050], "within": 500, "repin": 1 }] },
+    { "key": "healthysmiles", "name": "HealthySmiles Pet Dental", "color": "mint",
+      "notes": "Non-anesthetic dental spas for dogs and cats. Florida spas only; there is one more in Houston, Texas.",
+      "locations": [
+        { "label": "Coconut Grove", "address": "3066 Grand Ave, Suite G, Miami, FL 33133", "near": [25.7280, -80.2426] },
+        { "label": "Plantation", "address": "10029 Cleary Blvd, Plantation, FL 33324", "near": [26.1330, -80.2816] },
+        { "label": "Fort Lauderdale", "address": "1201 N Federal Hwy, Suite 3C, Fort Lauderdale, FL 33304", "near": [26.1409, -80.1202] },
+        { "label": "Boca Raton", "address": "19585 State Road 7, Boca Raton, FL 33498", "near": [26.3844, -80.2037] }
+      ] },
+    { "key": "maite-granda", "name": "Maite Granda", "color": "tomato",
+      "notes": "Interior design studio (Interiors by Maite Granda), in the O'Gar Design Center.",
+      "locations": [{ "label": "Key Biscayne", "address": "658 Crandon Blvd, Suite 100, Key Biscayne, FL 33149", "near": [25.6887, -80.1638] }] }
   ]
 }

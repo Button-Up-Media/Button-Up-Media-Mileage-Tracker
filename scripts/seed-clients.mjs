@@ -248,6 +248,8 @@ try {
     logos[c.key] = pic.v;
     console.log(put ? `Client list: logo for ${c.name} is in.` : `Client list: ${c.name} already has a logo added in the app, left as it is.`);
   }
+  const bare = await q("select c.name from clients c left join client_logos g on g.client_id = c.id where c.active and g.client_id is null order by lower(c.name)");
+  if (bare.length) console.log(`Client list: no logo yet for ${bare.map((r) => r.name).join(", ")}. Add one in the app (Admin > Clients) or put a picture in db/logos.`);
   await q(`insert into settings (key, value, updated_by) values ('seeded_clients', $1::jsonb, 'client list')
     on conflict (key) do update set value = excluded.value, updated_at = now()`, [JSON.stringify({ keys: [...seeded], pins, logos })]);
 } catch (e) {
